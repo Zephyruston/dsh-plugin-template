@@ -42,18 +42,6 @@ pnpm run register   # 首次一次:装进本地 dsh web profile(dsh plugin add .
 pnpm run web        # 启动 dsh web,改码后重启即可看到效果
 ```
 
-### 让 skills 在 ZCode 里自动触发
-
-三个 SKILL.md 放在新仓库的 `.agents/skills/`,仓库内的 agent 能按 AGENTS.md 指引读到;想让 ZCode 把它们当可自动触发的 skill(出现在 skill 列表),链接进个人目录:
-
-```sh
-ln -s ~/dsh-workspace/dsh-plugins/my-dsh-plugin/.agents/skills/dsh-plugin-dev ~/.zcode/skills/dsh-plugin-dev
-ln -s ~/dsh-workspace/dsh-plugins/my-dsh-plugin/.agents/skills/dsh-plugin-publish ~/.zcode/skills/dsh-plugin-publish
-ln -s ~/dsh-workspace/dsh-plugins/my-dsh-plugin/.agents/skills/dsh-plugin-quality ~/.zcode/skills/dsh-plugin-quality
-```
-
-> 别混淆两套 skill 体系:这三个是给"开发插件的 agent"用的;插件运行时给"模型"挂的 skill(`ctx.skills.registerProvider`,guizang 那种)是另一回事,见 dsh-plugin-dev skill。
-
 ## 维护本仓库(模板本身)
 
 直接在本仓库内开发/验证模板:
