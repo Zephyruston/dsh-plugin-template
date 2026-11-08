@@ -1,0 +1,69 @@
+{
+  "name": "dsh-plugin-template-monorepo",
+  "version": "0.1.0",
+  "description": "DeepSeek Harness bundle that composes the template host plugin and template panel",
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=24.9.0",
+    "dsh": ">=0.2.2-rc.1 <0.3.0"
+  },
+  "files": [
+    "cordis.patch.yml"
+  ],
+  "scripts": {
+    "build": "node scripts/build-all.mjs",
+    "typecheck": "node scripts/build-all.mjs --noEmit",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "duplication": "jscpd --config .jscpd.json packages scripts",
+    "manifest": "node scripts/check-manifest.mjs",
+    "test": "node --test packages/*/tests/*.test.mjs",
+    "check": "node scripts/check.mjs",
+    "bump": "node scripts/bump-version.mjs",
+    "register": "bash scripts/register.sh",
+    "sandbox": "bash scripts/dev-sandbox.sh",
+    "release": "pnpm build && pnpm -r publish --access public",
+    "prepare": "lefthook install"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "cordis",
+    "dsh-plugin",
+    "plugin",
+    "template",
+    "monorepo"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "dsh-plugin-template-host": "workspace:^",
+    "dsh-plugin-template-panel": "workspace:^"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.1.0",
+    "@deepseek-ai/dsh-host-webserver": "0.2.2-rc.1",
+    "@deepseek-ai/dsh-tools": "0.2.2-rc.1",
+    "@deepseek-ai/schemastery": "3.19.0",
+    "@types/node": "^26.6.5",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "@stylistic/eslint-plugin": "^5.10.0",
+    "eslint-plugin-sonarjs": "^4.2.2",
+    "esbuild": "^0.25.0",
+    "jscpd": "^4.0.5",
+    "lefthook": "^2.1.12",
+    "oxlint": "1.85.0",
+    "oxlint-tsgolint": "7.0.2003",
+    "publint": "^0.3.8",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "semver": "^7.7.0",
+    "typescript": "~7.0.2"
+  }
+}

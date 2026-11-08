@@ -1,0 +1,8 @@
+# Bundle patch layer: each row loads one sub-package's main entry (lib/index.js)
+# as a host-side Cordis plugin. The panel's Node half is an empty shell; its real
+# surface is the browser bundle declared by `dsh.client` in its package.json.
+- insert:
+    - id: template-host
+      name: dsh-plugin-template-host
+    - id: template-panel
+      name: dsh-plugin-template-panel

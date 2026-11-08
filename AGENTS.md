@@ -1,0 +1,79 @@
+# dsh-plugin-template
+
+本仓库是 **DeepSeek Harness (dsh) 插件开发模板集合**,本身不发布为插件:
+
+- `single-package/` 与 `monorepo/` — 两套独立分发的模板(各自是完整可运行的插件,各有自己的 `AGENTS.md`/`CONTRIBUTING.md`/release workflow)
+- `.agents/skills/` — 三个配套 skill(dsh-plugin-dev / dsh-plugin-publish / dsh-plugin-quality),随模板分发给新插件仓库
+- `reference/` — 官方仓库的本地 clone(deepseek-harness + 4 个官方插件),**gitignored,仅作对照,不提交**
+
+维护本仓库(改模板、升级依赖、适配新 dsh 版本)时遵守本文件;给模板内部写码时遵守对应模板的 `AGENTS.md`。
+
+## dsh 版本同步(本文件的核心职责)
+
+dsh 处于 developer preview,迭代快且有 breaking changes。每当 deepseek-harness 发布新版本(新 rc 线或 stable),按以下流程同步两套模板。
+
+### 第 0 步:摸清事实,先看再改
+
+1. **npm dist-tags 陷阱**:`@deepseek-ai/dsh-*` 各子包的 `latest` tag 是占位版本(如 `0.0.1-rc.1`),真实版本在 `next`;`@deepseek-ai/dsh`、`@deepseek-ai/cordis`、`@deepseek-ai/schemastery` 的 `latest` 是真的。查版本一律用 dist-tags 原文,不装 `latest`。
+2. **cordis/schemasty 的 ground truth 是 dsh 自己的依赖声明**:
+   ```sh
+   curl -s https://registry.npmjs.org/@deepseek-ai/dsh/<新版本> | jq '.dependencies | with_entries(select(.key | test("cordis|schemastery")))'
+   ```
+   模板的 devDeps 钉到 dsh 该版本实际依赖的精确版(当前事实:dsh 0.2.2-rc.1 → cordis ~4.1.0、schemastery ~3.19.0)。
+3. **变更内容**:`cd reference/deepseek-harness && git pull && pnpm install` 后看 git log 与 docs;插件相关重点:
+   - `docs/user/develop/`(插件 API:生命周期、config、发布清单)
+   - `docs/cookbook/`(tool、settings card 等)
+   - `packages/client/`(module table、`PLATFORM_MODULES`、`tsdown.client.ts` 产物协议)
+   - `packages/bundle/*/cordis.patch.yml`(patch 行语义)
+   - `apps/cli/reference/README.md`(`dsh plugin` 命令行为)
+4. 其余官方插件 reference checkout 同理 pull,对照它们如何跟进新版本。
+
+### 第 1 步:lockstep 清单(成对修改,漏一处就会红)
+
+两套模板各自携带同一批"版本事实",改动必须成对:
+
+| 版本事实 | single-package | monorepo |
+|---|---|---|
+| `engines.dsh` 与 peer/devDeps 钉版 | `package.json` | `package.json`(根) |
+| 版本线准入/拒绝集合 | `tests/compat/manifest.spec.ts`(admitted/refused 两张表) | `scripts/check-manifest.mjs`(同名两张表) |
+| cordis/schemastery peer↔pin 一致断言 | `tests/compat/manifest.spec.ts` | `scripts/check-manifest.mjs` |
+| client 产物协议(`__ModuleLoader__` banner、purity gate、platform modules externals) | `tsdown.config.ts` | `scripts/build-client.mjs` + `scripts/build-all.mjs` 哨兵字符串 |
+| Node 类型指令、patch、locale 等约定 | 各模板 `AGENTS.md` | 同左 |
+| skill 里的 floor 示例与流程描述 | `.agents/skills/dsh-plugin-publish`、`dsh-plugin-quality` | 同左(仓库根共享一份) |
+
+### 第 2 步:版本策略(union floors)
+
+- semver 范围不跨 prerelease 元组:`">=0.2.2-rc.1"` 匹配不到 `0.2.3-rc.1`。**新 rc 线落地时**,peer 与 `engines.dsh` 改为 union floors:`">=0.2.2-rc.1 || >=0.2.3-rc.1"`;stable 线终版(`0.2.2`)必须落在 range 内。
+- 支持窗口:dev preview 期默认支持**最新线 + 前一条线**;窗口外的线进入 manifest 闸门的 refused 表(`0.1.7`、`0.2.0-rc.1` 这类),`engines.dsh` 必须拒绝它们。
+- devDeps 永远精确 pin 到最低支持 floor(不带 `^`/`~`),manifest 闸门强制。
+
+### 第 3 步:验证(缺一不可)
+
+两套模板各自跑完才算同步完成:
+
+```sh
+pnpm install            # lockfile 跟随钉版更新
+pnpm run check --full   # 全部闸门;manifest 闸门验证新线准入/拒绝
+pnpm build              # 产物哨兵(__ModuleLoader__ 前缀 + node --check)
+pnpm run publint        # 发布视图闭包(single 需先 build;monorepo 用 pnpm -r exec publint)
+pnpm run sandbox        # 隔离 DSH_HOME 真实安装并启动:日志出现插件加载、--dump-config 可见 bundle layer、面板与 tool 可用
+```
+
+CI 的 `dsh-plugin-checker` 只用 `latest` 测一条线;**per-line 验证**用 sandbox 手动做:改 `scripts/dev-sandbox.sh` 里的安装来源为 `@deepseek-ai/dsh@<目标版本>` 逐线跑(对应 dsh-context 的逐线人工 pass)。
+
+### 第 4 步:收尾
+
+- 更新根 `README.md` 的"对齐了哪些官方精华"与当前 ground truth 版本描述。
+- 两个 skill 里出现的版本号、floor 示例同步。
+- 模板自身发版:两模板独立 bump + tag,走各自 `release.yml`。
+
+## 硬边界
+
+- 绝不把 `@deepseek-ai/*` 声明为 range 或安装 `latest`;devDeps 一律精确 pin,peer 按 union floors 表达。
+- `reference/` 只读对照:只 pull,不提交、不改造,模板代码不得 import 它。
+- 两模板的公共工程件(`.oxlintrc.json`/`.oxlintrc.staged.json`、`lefthook.yml`、`.jscpd.json`、AGENTS 铁律、闸门构成)保持同构;改一份必须同步另一份,并在 commit 里体现。
+- 新增闸门时,两个模板都要接上才算完成;只对单一形态有意义的闸门,在另一方的 CONTRIBUTING.md 注明原因。
+
+## 完成标准
+
+一次模板维护(无论日常改动还是 dsh 同步)完成的判定:两模板 `check --full` 全绿 + `build` 产物哨兵通过 + `sandbox` 真实加载成功 + 本清单逐项核对无遗漏 + skill 与 README 的版本事实无过期陈述。

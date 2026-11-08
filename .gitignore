@@ -1,0 +1,7 @@
+node_modules/
+lib/
+dist/
+coverage/
+.tmp/
+*.tsbuildinfo
+reference/
