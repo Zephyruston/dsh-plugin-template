@@ -107,4 +107,4 @@ git push --follow-tags         # CI 校验 tag 与 package.json 一致后发布
 | `template_greet` | tool 名(`src/host/index.ts`) |
 | `/dsh-plugin-template/api/greeting` | `GREETING_ROUTE`(host 与 client 两侧) |
 | `styles.ts` 里的 `dsh-plugin-template-panel` / `STYLE_ID` | CSS 类前缀与 style 注入 id |
-| `Your Name` | LICENSE、package.json `author` |
+| `Zephyruston` | LICENSE、package.json `author`/`repository`(换成你自己的 GitHub 用户名) |

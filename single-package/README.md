@@ -2,6 +2,8 @@
 
 一个 DeepSeek Harness (dsh) 插件模板:单包内含 host 工具、HTTP 路由与浏览器面板。
 
+> 本目录是模板仓库的一半:**复制整个目录(含隐藏文件)作为新插件的仓库根来使用**,完整流程见[根仓库 README](../README.md) 的「用模板起步一个新插件」;改名 checklist 在 [CONTRIBUTING.md](CONTRIBUTING.md) 末尾。直接在本目录里开发也可以(模板维护视角)。
+
 ## 这是什么
 
 这是一个**可直接安装运行**的模板插件——装进 dsh 后你会得到:

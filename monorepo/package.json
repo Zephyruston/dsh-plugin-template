@@ -2,6 +2,13 @@
   "name": "dsh-plugin-template-monorepo",
   "version": "0.1.0",
   "description": "DeepSeek Harness bundle that composes the template host plugin and template panel",
+  "author": "Zephyruston",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zephyruston/dsh-plugin-template.git",
+    "directory": "monorepo"
+  },
+  "homepage": "https://github.com/Zephyruston/dsh-plugin-template/tree/main/monorepo#readme",
   "type": "module",
   "packageManager": "pnpm@12.18.0",
   "engines": {

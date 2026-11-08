@@ -3,14 +3,15 @@
   "version": "0.1.0",
   "description": "A DeepSeek Harness plugin template: host tool, HTTP route, and client panel in one package.",
   "icon": "icon.svg",
-  "author": "",
+  "author": "Zephyruston",
   "repository": {
     "type": "git",
-    "url": ""
+    "url": "git+https://github.com/Zephyruston/dsh-plugin-template.git",
+    "directory": "single-package"
   },
-  "homepage": "",
+  "homepage": "https://github.com/Zephyruston/dsh-plugin-template/tree/main/single-package#readme",
   "bugs": {
-    "url": ""
+    "url": "https://github.com/Zephyruston/dsh-plugin-template/issues"
   },
   "type": "module",
   "engines": {
