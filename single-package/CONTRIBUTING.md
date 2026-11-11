@@ -27,7 +27,7 @@
 ## 日常改码三板斧
 
 1. 改 `src/` 代码
-2. `pnpm build`(tsdown:host ESM + client CJS)
+2. `pnpm build`(tsdown:host ESM + client CJS,随后 `check-artifacts.mjs` 哨兵:`__ModuleLoader__` 前缀 + `node --check`)
 3. 重启 `pnpm run web`(`dsh web --no-open`)
 
 只改已有 patch 行的 `config` 时 cordis 会热替换该插件;`.volatile()` 字段保存后立即生效;改了代码必须重启进程。

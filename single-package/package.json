@@ -40,7 +40,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsdown",
+    "build": "tsdown && node scripts/check-artifacts.mjs",
     "watch": "node scripts/run-bash.mjs scripts/watch.sh",
     "web": "node scripts/run-bash.mjs scripts/web.sh",
     "register": "node scripts/run-bash.mjs scripts/register.sh",
@@ -54,7 +54,7 @@
     "check": "node scripts/run-bash.mjs scripts/check.sh",
     "release": "node scripts/run-bash.mjs scripts/publish.sh",
     "prepare": "lefthook install && tsdown",
-    "prepack": "tsdown"
+    "prepack": "tsdown && node scripts/check-artifacts.mjs"
   },
   "dsh": {
     "bundle": {

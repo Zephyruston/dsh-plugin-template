@@ -19,7 +19,7 @@ dsh 处于 developer preview,迭代快且有 breaking changes。每当 deepseek-
    ```sh
    curl -s https://registry.npmjs.org/@deepseek-ai/dsh/<新版本> | jq '.dependencies | with_entries(select(.key | test("cordis|schemastery")))'
    ```
-   模板的 devDeps 钉到 dsh 该版本实际依赖的精确版(当前事实:dsh 0.2.2-rc.1 → cordis ~4.1.0、schemastery ~3.19.0)。
+   模板的 devDeps 钉到 dsh 该版本实际依赖的精确版(当前事实:dsh 0.2.2-rc.1 与 0.2.2-rc.2 → cordis 4.1.0、schemastery 3.19.0,两线未变)。
 3. **变更内容**:`cd reference/deepseek-harness && git pull && pnpm install` 后看 git log 与 docs;插件相关重点:
    - `docs/user/develop/`(插件 API:生命周期、config、发布清单)
    - `docs/cookbook/`(tool、settings card 等)
@@ -37,7 +37,7 @@ dsh 处于 developer preview,迭代快且有 breaking changes。每当 deepseek-
 | `engines.dsh` 与 peer/devDeps 钉版 | `package.json` | `package.json`(根) |
 | 版本线准入/拒绝集合 | `tests/compat/manifest.spec.ts`(admitted/refused 两张表) | `scripts/check-manifest.mjs`(同名两张表) |
 | cordis/schemastery peer↔pin 一致断言 | `tests/compat/manifest.spec.ts` | `scripts/check-manifest.mjs` |
-| client 产物协议(`__ModuleLoader__` banner、purity gate、platform modules externals) | `tsdown.config.ts` | `scripts/build-client.mjs` + `scripts/build-all.mjs` 哨兵字符串 |
+| client 产物协议(`__ModuleLoader__` banner、purity gate、platform modules externals) | `tsdown.config.ts` + `scripts/check-artifacts.mjs`(banner 前缀 + `node --check` 哨兵) | `scripts/build-client.mjs` + `scripts/build-all.mjs` 哨兵字符串 |
 | Node 类型指令、patch、locale 等约定 | 各模板 `AGENTS.md` | 同左 |
 | skill 里的 floor 示例与流程描述 | `.agents/skills/dsh-plugin-publish`、`dsh-plugin-quality` | 同左(仓库根共享一份) |
 

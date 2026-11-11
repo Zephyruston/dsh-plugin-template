@@ -28,7 +28,7 @@ description: 开发 DeepSeek Harness (dsh) 插件:双端架构决策、能力注
 
 需要哪类能力,抄对应样板(范例见 `single-package/src/host/`):
 
-- **model tool**:`inject: ['tools']`,`ctx.tools.register(defineTool({ name, description, parameters, output: { schema, render }, execute }))`。`render(args, value)` 第二参才是返回值;description 写清路径约定与去重规则;结果截断防上下文爆炸。
+- **model tool**:`inject: ['tools']`,`ctx.tools.register(defineTool({ name, description, parameters, output: { schema, render }, execute }))`。`render(args, value)` 第二参才是返回值;description 写清路径约定与去重规则;结果截断防上下文爆炸。错误契约(dsh ≥0.2.2-rc.2):预期失败抛带稳定 `code` 的 `HarnessError` 子类——registry 只对它保留 `error.name`/`error.code`,普通 `Error` 一律归为未分类失败;DSL 没表达的参数约束手检后抛 `ToolArgsError`;取消时让 `exec.signal` 的 reason(或依赖抛出的 `AbortError`)原样传播,不要换成别的 `Error`。类与码表见官方 `dsh-error-handling` skill。
 - **HTTP 路由**:`inject: ['webServer']`,`ctx.webServer.register({ kind: 'exact' | 'prefix', path, handler(req, res) })`。每个请求先过 `connection.requestRejection({ headers })` 鉴权,失败 fail-closed 返回 403(范例 `src/host/route.ts`)。
 - **配置**:`src/host/config.ts` 用 `@deepseek-ai/schemastery`:`z.object({ 字段: z.string().default(...).description(...) })`。用户在设置页改完要立即生效、不重挂插件的字段,加 `.volatile()`,运行时经 `config.字段.get()` 现读。
 - **client 面板**:`ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: 包名 }, props => h(Panel, props)))`;侧栏入口挂 `'sidebar.panellist'`;向别人声明的槽贡献内容必须用 `ctx.slots.inject(槽名, ...)` 而非裸 `register`。
