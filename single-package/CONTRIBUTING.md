@@ -79,7 +79,7 @@ pnpm run check       # lint + typecheck + duplication + test 并发,提交前必
 - host:起真 cordis `Context` + `ctx.provide` fake service,把插件当真插件启动,断言注册与 `fiber.dispose()` 清理
 - client:jsdom + 自建 mount/click/typeText kit(`tests/client/harness.ts`),i18n 做四重断言(key 一致 / 无死 key / 无 typo / 占位符一致)
 
-与外部服务联调或不想碰 `~/.dsh` 时:`bash scripts/dev-sandbox.sh` 在隔离 `DSH_HOME`(`.tmp/dsh-home`)里装插件并启动。
+本地调试默认走 sandbox:`bash scripts/dev-sandbox.sh`(或 `pnpm run sandbox`)在隔离 `DSH_HOME`(`.tmp/dsh-home`)里装插件并启动,永不触碰 `~/.dsh`;仅当要把插件装进日常使用的 dsh web 验收时,才用 `pnpm run register` + `pnpm run web`。
 
 ## 提交规范
 

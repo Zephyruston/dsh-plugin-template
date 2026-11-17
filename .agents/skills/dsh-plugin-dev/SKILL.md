@@ -87,13 +87,18 @@ description: 开发 DeepSeek Harness (dsh) 插件:插件类型决策(服务模�
 
 ## 本地调试循环
 
-1. 改 `src/` 代码。
-2. `pnpm build`。想免手动重建:`pnpm run watch`(改动即重建产物)。
-3. 注册到本地 profile(只需一次):`pnpm run register`,即 `dsh plugin --profile web add .`。
-4. 重启 `pnpm run web`(`dsh web --no-open`),打开终端打印的带 token URL。
-5. 只改已有 patch 行的 `config` 时 cordis 会热替换;volatile 字段改完保存即生效;改了代码必须重启。
+**所有加载测试默认在 sandbox 进行,永不触碰用户的 `~/.dsh` 与用户正在跑的 dsh web。**`pnpm run sandbox`(`scripts/dev-sandbox.sh`)把插件装进隔离 `DSH_HOME`(`.tmp/dsh-home`,已 gitignore)并在 OS 分配的空闲端口起 `dsh web`,与用户环境零交集。
 
-冒烟测试不想装包时,写一份**不提交**的 `dev.patch.yml` 直接加载 TS 源码(patch 里必须绝对路径),然后 `dsh web --patch ./dev.patch.yml --no-open`:
+1. 改 `src/` 代码。
+2. `pnpm build`;想免手动重建就后台跑 `pnpm run watch`(改动即重建产物)。
+3. `pnpm run sandbox`,打开终端打印的带 token URL(每次启动都会重装最新产物、换新端口)。
+4. 只改已有 patch 行的 `config` 时 cordis 会热替换;volatile 字段改完保存即生效;改了代码必须重启 sandbox。
+
+冒烟测试不装包、直接加载 TS 源码时,写一份**不提交**的 `dev.patch.yml`(patch 里必须绝对路径),同样在隔离环境启动(`DSH_HOME` 不带隔离会加载用户真实 profile 的全部插件,还抢默认端口):
+
+```sh
+DSH_HOME="$PWD/.tmp/dsh-home" dsh web --patch ./dev.patch.yml --no-open --port 0
+```
 
 ```yaml
 - insert:
@@ -101,8 +106,10 @@ description: 开发 DeepSeek Harness (dsh) 插件:插件类型决策(服务模�
       name: /绝对路径/到/single-package/src/host/index.ts
 ```
 
+**例外**:仅当用户明确要求"装进我的 dsh web"时,才用 `pnpm run register`(写真实 `~/.dsh/profiles/web/`)+ `pnpm run web`——这两条会把开发中的插件加载进用户日常使用的 web,不得默认走。
+
 ## 硬边界
 
-- 不把本机绝对路径写进会提交的 `cordis.patch.yml`;本机配置写 `~/.dsh/profiles/web/cordis.patch.yml`。
+- 不把本机绝对路径写进会提交的 `cordis.patch.yml`;sandbox 里需要的本机 patch 配置写 `.tmp/dsh-home/profiles/web/cordis.patch.yml`(`.tmp/` 已 gitignore,不会进库)。
 - 依赖钉版:`@deepseek-ai/*` 在 devDependencies 里精确 pin(如 `0.2.2-rc.1`),运行时需要的再进 peerDependencies;npm 上这些包的 `latest` tag 是占位版本,绝不能装 `latest`。
 - 改完代码提交前走 dsh-plugin-quality 的 check 闸门,全绿才算完成。
