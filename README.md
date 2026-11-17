@@ -22,6 +22,7 @@ mkdir -p ~/dsh-workspace/dsh-plugins/my-dsh-plugin     # 与你其他 dsh-* 插�
 cp -r single-package/. ~/dsh-workspace/dsh-plugins/my-dsh-plugin/
 cp -r .agents ~/dsh-workspace/dsh-plugins/my-dsh-plugin/.agents
 cd ~/dsh-workspace/dsh-plugins/my-dsh-plugin
+npx skills add GoogleChrome/modern-web-guidance -s modern-web-guidance -y    # 可选:面板 UI 的现代 web 指南(项目级安装,见"配套 skills")
 
 git init && git add -A && git commit -m "chore: bootstrap from dsh-plugin-template"
 ```
@@ -59,6 +60,9 @@ cd single-package && pnpm install && pnpm run check --full   # monorepo 同理
 | `dsh-plugin-dev` | 开发插件功能:形态选择、tool/route/slot/locale/config 样板、本地调试循环 |
 | `dsh-plugin-publish` | 发布:版本与 `engines.dsh` union floors、tag 驱动 release、prerelease dist-tag、发布后验证 |
 | `dsh-plugin-quality` | 质量闸门:`pnpm run check`、per-file 100% coverage 政策、编码铁律、测试策略 |
+| [`modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance)(外部) | 面板 UI 实现层的现代 web 平台指南,Chrome/Edge/Firefox/MDN 团队维护、eval 校准;**不随模板分发**(gitignored),项目级自装:`npx skills add GoogleChrome/modern-web-guidance -s modern-web-guidance -y` |
+
+> 前三个由本仓库维护、随模板分发;`modern-web-guidance` 是外部引用(gitignored):更新走 `npx skills update`,语料 CC-BY 4.0,遥测可 `DISABLE_TELEMETRY=1` 关闭。`dsh-plugin-dev` 会在面板 UI 工作时路由到它。
 
 ## 对齐了哪些官方精华
 

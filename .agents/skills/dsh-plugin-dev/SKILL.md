@@ -71,6 +71,12 @@ description: 开发 DeepSeek Harness (dsh) 插件:插件类型决策(服务模�
 - client 侧**不要 import 宿主包的值**(react 除外,构建时 external);service 用 duck-type face(本地 interface + `ctx.get() as Face`),跨插件协作走 cordis service,不走跨包 import。
 - package.json 关键声明:`dsh.bundle.patch` 指向 `cordis.patch.yml`;带界面的包加 `dsh.client.platform: "web"`;`exports` 必须含 `.` 与 `./client`;`files` 只带构建产物、patch、locale、icon。
 
+## 面板 UI 实现层(先问 modern-web-guidance 再动手)
+
+写/改 client 侧的**UI 实现层**——主面板、右栏 tab、会话挂件、浮层的布局、交互、样式、动画、可访问性、浏览器 API 用法——时,若仓库装有 `modern-web-guidance` skill,先查单一主题再写实现:优先按它的流程 search/retrieve(一次一题,2–5 个英文词,如 `"confirmation modal dialog"`;CLI 离线本地运行,仅首次 npx 需下载包);npx 挂起或离线时直接检索本地语料 `.agents/skills/modern-web-guidance/guides/`(按主题 rg + Read,如 `ui-components/dialog.md`)。TSX 按它的 React 适配规则落地。仅注册结构、i18n、config、host 侧的改动不用查它。
+
+指南结论与 dsh 环境约定冲突时,约定优先:主题跟随 shell,不自带 dark mode/全局 reset(范式 `src/client/styles.ts`:`background: transparent` + `color: inherit` + `color-mix(in oklab, …)`);样式经 `ensureStyles()` 以插件前缀命名空间注入;文案走 `ctx.locale` 不硬编码。
+
 ## 注册细节铁律
 
 类型选型见第一步;这里只放容易踩坑的注册细节(范例见 `single-package/src/host/`):

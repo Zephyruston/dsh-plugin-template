@@ -5,3 +5,6 @@ coverage/
 .tmp/
 *.tsbuildinfo
 reference/
+# 外部 skill(skills CLI 安装),不提交、不随模板分发,见根 README 配套 skills 一节
+.agents/skills/modern-web-guidance/
+skills-lock.json

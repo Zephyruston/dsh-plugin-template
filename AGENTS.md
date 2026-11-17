@@ -3,7 +3,7 @@
 本仓库是 **DeepSeek Harness (dsh) 插件开发模板集合**,本身不发布为插件:
 
 - `single-package/` 与 `monorepo/` — 两套独立分发的模板(各自是完整可运行的插件,各有自己的 `AGENTS.md`/`CONTRIBUTING.md`/release workflow)
-- `.agents/skills/` — 三个配套 skill(dsh-plugin-dev / dsh-plugin-publish / dsh-plugin-quality),随模板分发给新插件仓库
+- `.agents/skills/` — 三个配套 skill(dsh-plugin-dev / dsh-plugin-publish / dsh-plugin-quality),随模板分发给新插件仓库;`modern-web-guidance/` 是外部 skill(gitignored,不提交不分发),面板 UI 开发时由 dsh-plugin-dev 引用,项目级自装 `npx skills add GoogleChrome/modern-web-guidance -s modern-web-guidance -y`、更新 `npx skills update`
 - `reference/` — 官方仓库的本地 clone(deepseek-harness + 4 个官方插件),**gitignored,仅作对照,不提交**
 
 维护本仓库(改模板、升级依赖、适配新 dsh 版本)时遵守本文件;给模板内部写码时遵守对应模板的 `AGENTS.md`。
