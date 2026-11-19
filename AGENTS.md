@@ -19,7 +19,7 @@ dsh 处于 developer preview,迭代快且有 breaking changes。每当 deepseek-
    ```sh
    curl -s https://registry.npmjs.org/@deepseek-ai/dsh/<新版本> | jq '.dependencies | with_entries(select(.key | test("cordis|schemastery")))'
    ```
-   模板的 devDeps 钉到 dsh 该版本实际依赖的精确版(当前事实:dsh 0.2.2-rc.1 与 0.2.2-rc.2 → cordis 4.1.0、schemastery 3.19.0,两线未变)。
+   模板的 devDeps 钉到 dsh 该版本实际依赖的精确版(当前事实:dsh 0.2.2-rc.1 至 0.2.2-rc.5 → cordis 4.1.0、schemastery 3.19.0,五线未变)。
 3. **变更内容**:`cd reference/deepseek-harness && git pull && pnpm install` 后看 git log 与 docs;插件相关重点:
    - `docs/user/develop/`(插件 API:生命周期、config、发布清单)
    - `docs/cookbook/`(tool、settings card 等)
