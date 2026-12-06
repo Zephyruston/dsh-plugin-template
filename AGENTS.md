@@ -66,7 +66,7 @@ CI 的 `dsh-plugin-checker` 只用 `latest` 测一条线;**per-line 验证**用 
 - 更新根 `README.md` 的"对齐了哪些官方精华"与当前 ground truth 版本描述。
 - 两个 skill 里出现的版本号、floor 示例同步。
 - **同步 commit 打 dsh 版本 tag**:上游版本同步的 commit 必须同时打 tag,命名跟随上游 lightweight 风格 `dsh-v<版本>`(如 `dsh-v0.2.2-rc.1`、`dsh-v0.2.2-rc.2`),标在该版本线的基线 commit 上;前一条线的 tag 落在它当时的 commit 上,不必回补。这类 tag 是仓库级"支持到哪条线"的标记,与两模板发版的 `v*` tag(触发各自 `release.yml`)互不相干。
-- 模板自身发版:两模板独立 bump + tag,走各自 `release.yml`。
+- 模板自身发版:两模板独立 bump + tag,走各自 `release.yml`;该 workflow 构建并把 tgz 挂到 GitHub Release,只有配置了 `NPM_TOKEN` 才继续发 npm。
 
 ## 硬边界
 

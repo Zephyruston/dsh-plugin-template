@@ -29,10 +29,11 @@ pnpm run register     # dsh plugin --profile web add .
 pnpm run web          # dsh web --no-open
 ```
 
-发布后,用户只需:
+发布后,用户二选一:
 
 ```sh
-dsh plugin --profile web add dsh-plugin-template
+dsh plugin --profile web add dsh-plugin-template                 # npm
+dsh plugin --profile web add ./dsh-plugin-template-0.1.1.tgz     # GitHub Release 的 tgz
 ```
 
 ## 使用
@@ -57,7 +58,7 @@ dsh plugin --profile web add dsh-plugin-template
 ├── src/shared/             # 双端共享纯函数
 ├── tests/                  # host(真 cordis Context)/ client(jsdom kit)/ shared
 ├── scripts/                # check 闸门 / register / watch / web / publish
-└── .github/workflows/      # CI(pr-checks)与 Release(tag → npm publish)
+└── .github/workflows/      # CI(pr-checks)与 Release(tag → GitHub Release tgz + 可选 npm publish)
 ```
 
 ## 开发

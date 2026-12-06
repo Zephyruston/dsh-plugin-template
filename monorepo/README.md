@@ -23,10 +23,11 @@ pnpm run register     # dsh plugin --profile web add .
 pnpm run web          # dsh web --no-open
 ```
 
-发布后,用户只需:
+发布后,用户二选一:
 
 ```sh
-dsh plugin --profile web add dsh-plugin-template-monorepo
+dsh plugin --profile web add dsh-plugin-template-monorepo              # npm
+dsh plugin --profile web add ./dsh-plugin-template-monorepo-0.1.1.tgz  # GitHub Release 的 tgz
 ```
 
 ## 工程链(与单包模板的差异)
@@ -36,7 +37,7 @@ dsh plugin --profile web add dsh-plugin-template-monorepo
 | 构建 | tsc(NodeNext)+ esbuild(client)+ 哨兵自检 | tsdown 双产物 |
 | 测试 | `node --test` 原生跑 TS 源,纯逻辑 | vitest + jsdom,per-file 100% coverage |
 | 版本 | `pnpm run bump` 全包原子升版,tag 校验全部 manifest | `npm version` 单包 |
-| 发布 | `pnpm -r publish` 按拓扑序发全部包 | `npm publish` |
+| 发布 | CI 挂 tgz 资产;配置 `NPM_TOKEN` 时 `pnpm -r publish` | CI 挂 tgz 资产;配置 `NPM_TOKEN` 时 `npm publish` |
 
 其余(oxlint type-aware、lefthook、CI、release workflow、AGENTS 规范)两模板完全一致。
 

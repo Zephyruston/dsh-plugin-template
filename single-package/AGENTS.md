@@ -69,4 +69,4 @@ Complete ALL of these before ANY commit:
 
 ## Releasing
 
-- Tag-driven: `npm version <bump>` then `git push --follow-tags`; CI builds, verifies the tag matches the manifest, and publishes to npm (see the dsh-plugin-publish skill).
+- Tag-driven: `npm version <bump>` then `git push --follow-tags`; CI builds, verifies the tag matches the manifest, attaches the packed tgz to the GitHub Release, and publishes to npm only when `NPM_TOKEN` is set (see the dsh-plugin-publish skill).

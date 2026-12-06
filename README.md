@@ -58,7 +58,7 @@ cd single-package && pnpm install && pnpm run check --full   # monorepo 同理
 | Skill | 何时用 |
 |---|---|
 | `dsh-plugin-dev` | 开发插件功能:形态选择、tool/route/slot/locale/config 样板、本地调试循环 |
-| `dsh-plugin-publish` | 发布:版本与 `engines.dsh` union floors、tag 驱动 release、prerelease dist-tag、发布后验证 |
+| `dsh-plugin-publish` | 发布:先选渠道(npm / GitHub Release tgz / GitHub 源码),再打包、挂资产、声明 `engines.dsh` 兼容并做发布后验收 |
 | `dsh-plugin-quality` | 质量闸门:`pnpm run check`、per-file 100% coverage 政策、编码铁律、测试策略 |
 | [`modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance)(外部) | 面板 UI 实现层的现代 web 平台指南,Chrome/Edge/Firefox/MDN 团队维护、eval 校准;**不随模板分发**(gitignored),项目级自装:`npx skills add GoogleChrome/modern-web-guidance -s modern-web-guidance -y` |
 

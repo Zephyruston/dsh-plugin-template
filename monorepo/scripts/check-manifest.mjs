@@ -35,6 +35,17 @@ for (const [name, pin] of Object.entries(rootManifest.peerDependencies ?? {})) {
   else if (!satisfies(rootManifest.devDependencies[name], pin, { includePrerelease: true })) fail(`devDependency pin ${rootManifest.devDependencies[name]} does not satisfy peer range ${pin} of ${name}`)
 }
 
+const workspaceDeps = Object.entries(rootManifest.dependencies ?? {})
+  .filter(([, range]) => range.startsWith('workspace:'))
+  .map(([name]) => name)
+const bundled = rootManifest.bundleDependencies ?? []
+for (const name of workspaceDeps) {
+  if (!bundled.includes(name)) fail(`root bundleDependencies must include ${name}, otherwise the packed tarball looks it up in the registry`)
+}
+for (const name of bundled) {
+  if (!workspaceDeps.includes(name)) fail(`root bundleDependencies lists ${name}, which is not a workspace dependency`)
+}
+
 assert.ok(rootManifest.engines?.dsh !== undefined)
 const range = rootManifest.engines.dsh
 for (const admitted of ['0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.4', '0.2.2-rc.5', '0.2.2', '0.2.3']) {

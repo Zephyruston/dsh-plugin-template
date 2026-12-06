@@ -5,11 +5,13 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,8 +32,19 @@ jobs:
       - run: pnpm run publint
       - name: Verify the tag matches package.json
         run: node scripts/check-release-version.mjs "$GITHUB_REF_NAME"
-      - name: Resolve the dist-tag
-        run: echo "DIST_TAG=$([[ "$GITHUB_REF_NAME" =~ - ]] && echo next || echo latest)" >> "$GITHUB_ENV"
-      - run: npm publish --access public --tag "$DIST_TAG"
+      - name: Pack the plugin tarball
+        run: pnpm pack --pack-destination dist
+      - name: Attach the tarball to the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes $([[ "$GITHUB_REF_NAME" == *-* ]] && echo --prerelease)
+          gh release upload "$GITHUB_REF_NAME" dist/*.tgz --clobber
+      - name: Publish to npm
+        if: env.NPM_TOKEN != ''
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          tag=$([[ "$GITHUB_REF_NAME" =~ - ]] && echo next || echo latest)
+          npm publish --access public --tag "$tag"

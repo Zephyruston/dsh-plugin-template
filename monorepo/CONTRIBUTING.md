@@ -86,7 +86,9 @@ pnpm run check
 pnpm run bump 0.1.1            # 根包 + 全部子包原子升版
 git commit -am "chore(release): v0.1.1"
 git tag v0.1.1
-git push --follow-tags         # CI 校验 tag 与全部 package.json 一致后发布
+git push --follow-tags         # tag 触发 release.yml
 ```
 
-带 `-` 的版本(如 `0.1.1-rc.1`)自动发到 npm `next` dist-tag。详见 `.github/workflows/release.yml` 与 dsh-plugin-publish skill。
+CI 校验 tag 与全部 package.json 一致后构建,并把根包 `pnpm pack` 出的 tgz 挂到 GitHub Release;配置了 `NPM_TOKEN` 才继续 `pnpm -r publish`(带 `-` 的版本发 `next` dist-tag)。不发 npm 就不配该 secret。
+
+根包声明了 `bundleDependencies`,子包会被打进同一个 tgz,单 tgz 即可安装;新增 workspace 依赖时必须同步该数组,`pnpm run manifest` 会拦。详见 `.github/workflows/release.yml` 与 dsh-plugin-publish skill。

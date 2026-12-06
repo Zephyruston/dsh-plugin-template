@@ -53,7 +53,7 @@
     "test": "vitest run --coverage",
     "check": "node scripts/run-bash.mjs scripts/check.sh",
     "release": "node scripts/run-bash.mjs scripts/publish.sh",
-    "prepare": "lefthook install && tsdown",
+    "prepare": "lefthook install || true && tsdown",
     "prepack": "tsdown && node scripts/check-artifacts.mjs"
   },
   "dsh": {

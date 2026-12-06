@@ -72,4 +72,4 @@ Complete ALL of these before ANY commit:
 
 ## Releasing
 
-- Tag-driven: `pnpm run bump X.Y.Z`, commit, `git tag vX.Y.Z`, `git push --follow-tags`; CI verifies the tag matches every package version and publishes all packages (`pnpm -r publish`), prerelease versions to the `next` dist-tag (see the dsh-plugin-publish skill).
+- Tag-driven: `pnpm run bump X.Y.Z`, commit, `git tag vX.Y.Z`, `git push --follow-tags`; CI verifies the tag matches every package version, attaches the packed bundle tgz to the GitHub Release, and publishes all packages (`pnpm -r publish`) only when `NPM_TOKEN` is set; prerelease versions go to the `next` dist-tag (see the dsh-plugin-publish skill).

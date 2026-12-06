@@ -92,10 +92,12 @@ pnpm run check       # lint + typecheck + duplication + test 并发,提交前必
 ```sh
 pnpm run check
 npm version patch              # 或 minor / prerelease --preid=rc
-git push --follow-tags         # CI 校验 tag 与 package.json 一致后发布
+git push --follow-tags         # tag 触发 release.yml
 ```
 
-带 `-` 的版本自动发到 npm `next` dist-tag。详见 `.github/workflows/release.yml` 与 dsh-plugin-publish skill。
+CI 校验 tag 与 package.json 一致后构建,并把 `pnpm pack` 出的 tgz 挂到 GitHub Release;配置了 `NPM_TOKEN` 才继续发 npm(带 `-` 的版本发 `next` dist-tag)。不发 npm 就不配该 secret,Release 资产照常产出。也可以本地 `pnpm pack --pack-destination dist` + `gh release create vX.Y.Z dist/*.tgz`。详见 `.github/workflows/release.yml` 与 dsh-plugin-publish skill。
+
+tgz 是单包自包含的;monorepo 那个 `bundleDependencies` 闸门不适用(本模板没有 workspace 依赖)。
 
 ## 改名 checklist(把模板变成你的插件)
 
