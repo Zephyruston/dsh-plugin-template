@@ -80,7 +80,7 @@ gh release create v0.1.1 dist/dsh-plugin-template-0.1.1.tgz \
 
 用户侧:pnpm ≥10 默认拒绝执行依赖的 `prepare`,首次 `add` 会失败并打印 `allowBuilds` key,写进该 profile 的 `pnpm-workspace.yaml` 再重试。授权等于允许该包安装时在本机执行代码,只对可信源做。
 
-本仓库现状:
+模板仓库现状:
 
 - single-package 的 `prepare` 是 `lefthook install || true && tsdown`:仓库内有 git 时装 hook,git 依赖的解包目录里跳过并直接构建,该渠道可用(实测)。
 - monorepo 根包是 `workspace:^`,git 安装时报 `no package named ... is present in the workspace`,**不支持该渠道**;要么改用 tgz,要么重构成单包。

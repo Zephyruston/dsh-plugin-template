@@ -48,12 +48,12 @@ pnpm run web         # 打开终端打印的带 token URL
 ```yaml
 - insert:
     - id: template-host
-      name: /绝对路径/到/monorepo/packages/host/src/index.ts
+      name: /绝对路径/到/仓库根/packages/host/src/index.ts
 ```
 
 ```sh
 cd /path/to/deepseek-harness
-pnpm dsh web --patch /绝对路径/到/monorepo/dev.patch.yml --no-open
+pnpm dsh web --patch /绝对路径/到/仓库根/dev.patch.yml --no-open
 ```
 
 本机私有配置(vault 路径、密钥等)写 `~/.dsh/profiles/web/cordis.patch.yml`,不进 git。
@@ -71,7 +71,7 @@ pnpm run check       # lint + typecheck + duplication + manifest + test 并发,�
 
 `check` 绿跑会把 worktree tree-hash 盖进 `.tmp/check.stamp`(60 分钟 TTL):内容未变时跳过,`--full` 强制重跑。
 
-测试哲学:只测纯逻辑(route 处理、config 解析、URL 构造、i18n 四重断言),把副作用都参数化到可注入的位置。浏览器组件级测试(jsdom + mount kit)见 `../single-package` 模板。本地调试默认走 sandbox:`bash scripts/dev-sandbox.sh`(或 `pnpm run sandbox`)在隔离 `DSH_HOME`(`.tmp/dsh-home`)里装插件并启动,永不触碰 `~/.dsh`;仅当要把插件装进日常使用的 dsh web 验收时,才用 `pnpm run register` + `pnpm run web`。
+测试哲学:只测纯逻辑(route 处理、config 解析、URL 构造、i18n 四重断言),把副作用都参数化到可注入的位置。浏览器组件级测试(jsdom + mount kit)见模板集合里的单包模板。本地调试默认走 sandbox:`bash scripts/dev-sandbox.sh`(或 `pnpm run sandbox`)在隔离 `DSH_HOME`(`.tmp/dsh-home`)里装插件并启动,永不触碰 `~/.dsh`;仅当要把插件装进日常使用的 dsh web 验收时,才用 `pnpm run register` + `pnpm run web`。
 
 ## 提交规范
 

@@ -13,27 +13,43 @@ DeepSeek Harness (dsh) 插件开发模板。质量标准对齐 dsh 官方插件(
 
 ## 用模板起步一个新插件(主要用法)
 
-模板**不能整仓直接开发**——GitHub Actions 只认仓库根的 `.github/workflows/`,而两套模板的 workflow 在各自子目录里。正确姿势:把选中的形态目录抽走,作为新插件的仓库根。
+模板**不能整仓直接开发**——GitHub Actions 只认仓库根的 `.github/workflows/`,而两套模板的 workflow 在各自子目录里。两种用法等价,任选一种。
+
+### 懒人版:打开 agent 说一句话
 
 ```sh
-git clone https://github.com/Zephyruston/dsh-plugin-template.git dsh-plugin-template && cd dsh-plugin-template
-
-mkdir -p ~/dsh-workspace/dsh-plugins/my-dsh-plugin     # 与你其他 dsh-* 插件并列
-cp -r single-package/. ~/dsh-workspace/dsh-plugins/my-dsh-plugin/
-cp -r .agents ~/dsh-workspace/dsh-plugins/my-dsh-plugin/.agents
-cd ~/dsh-workspace/dsh-plugins/my-dsh-plugin
-npx skills add GoogleChrome/modern-web-guidance -s modern-web-guidance -y    # 可选:面板 UI 的现代 web 指南(项目级安装,见"配套 skills")
-
-git init && git add -A && git commit -m "chore: bootstrap from dsh-plugin-template"
+git clone https://github.com/Zephyruston/dsh-plugin-template.git && cd dsh-plugin-template
 ```
 
-> `cp -r single-package/.` 末尾的 `/.` 不能省——`.github`、`.gitignore`、`.oxlintrc.json` 等隐藏文件靠它带出;`.agents/` 也要单独复制(三个 skill 随模板分发)。
+在仓库里打开 agent(它会读根 `AGENTS.md`),说:
 
-接下来三步:
+> 用这个模板创建一个名为 dsh-xxx 的插件,放到 ~/dsh-workspace/dsh-plugins/dsh-xxx。
 
-1. **改名**:按 [`CONTRIBUTING.md`](single-package/CONTRIBUTING.md) 末尾的改名 checklist,全局替换 `dsh-plugin-template`、`template_greet`、`GREETING_ROUTE` 等标识(monorepo 的清单在其自己的 CONTRIBUTING.md)。
-2. **验证基线**:`pnpm install && pnpm run check --full` 全绿(工程链 package.json 的 dsh 声明、tsdown/esbuild、CI、闸门都不用动)。
-3. **替换示例**:把 `src/host/` 的 tool + route、`src/client/` 的面板逐个换成你的功能,每步保持 `pnpm run check` 绿。
+agent 会确认单包还是组合包(你没偏好就按单包),然后跑脚手架、装依赖、构建、跑 `check --full`。你只需要给名字和落点。
+
+### 手动版:自己跑一条命令
+
+```sh
+node scripts/create-plugin.mjs ~/dsh-workspace/dsh-plugins/my-plugin \
+  --template single \
+  --name my-dsh-plugin \
+  --repo you/my-dsh-plugin
+
+cd ~/dsh-workspace/dsh-plugins/my-plugin
+pnpm run check --full
+pnpm run register        # 或 pnpm run sandbox
+```
+
+`--template mono` 换成组合包形态。脚本会复制模板与 `.agents/` 里的三个 skill,改写包名(mono 同时派生 `<name>-host` / `<name>-panel`)、tool 名、路由、CSS 前缀、作者与仓库字段,然后 `git init` + 装依赖 + 构建。`--repo` 省略时移除 `repository`/`homepage`/`bugs`;`--tool` 默认 `<name>_greet`;`--author` 默认取 `git config user.name`;`--no-install` 跳过安装与构建。
+
+面板 UI 开发另需按「配套 skills」里的命令,把外部指南项目级装进新仓库(gitignored,不随模板复制)。
+
+之后只剩内容替换:
+
+1. **替换示例**:`src/host/` 的 tool + route、`src/client/` 的面板、对应测试,以及 README / `locale/*.json` 里仍是 greeting 与模板的文案。
+2. 每步保持 `pnpm run check` 绿。
+
+> 手动方式(脚本不可用时):`cp -r single-package/. <target>/` 加 `cp -r .agents <target>/.agents`(末尾 `/.` 不能省,靠它带出 `.github`、`.gitignore` 等隐藏文件),再按 `CONTRIBUTING.md` 的改名 checklist 逐项替换。
 
 日常开发循环(详细流程见各模板 `CONTRIBUTING.md`):
 
@@ -50,6 +66,8 @@ pnpm run web        # 启动 dsh web,改码后重启即可看到效果
 ```sh
 cd single-package && pnpm install && pnpm run check --full   # monorepo 同理
 ```
+
+`node scripts/create-plugin.mjs --help` 是脚手架入口。改动它之后,用 `--template single` 与 `--template mono` 各生成一个临时仓库,跑 `pnpm run check --full` 确认基线仍绿。
 
 `reference/` 存放官方仓库本地 clone(gitignored,只读对照):`cd reference/deepseek-harness && git pull && pnpm install` 更新。**dsh 出新版本时的同步协议(lockstep 清单、union floors、验证五连)见根 [AGENTS.md](AGENTS.md)**——那是本仓库维护的入口文件。
 

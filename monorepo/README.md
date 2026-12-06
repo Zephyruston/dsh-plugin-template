@@ -2,11 +2,11 @@
 
 一个 DeepSeek Harness (dsh) 插件模板:pnpm monorepo 组合包(根 bundle + host 子包 + panel 子包),适合多插件组合发布或大型插件按功能拆分。
 
-> 本目录是模板仓库的一半:**复制整个目录(含隐藏文件)作为新插件的仓库根来使用**,完整流程见[根仓库 README](../README.md) 的「用模板起步一个新插件」;改名方式见下文「改名」。直接在本目录里开发也可以(模板维护视角)。
+> 本目录是模板仓库的一半:用模板集合仓库根的 `node scripts/create-plugin.mjs <target> --template mono` 抽成新插件仓库,完整流程见[根仓库 README](../README.md) 的「用模板起步一个新插件」;手动复制整个目录(含隐藏文件)时,改名方式见下文「改名」。直接在本目录里开发也可以(模板维护视角)。
 
 ## 这是什么
 
-与单包模板(`../single-package`)功能等价,但按 agentero 的形态拆分:
+与模板集合里的单包模板功能等价,但按 agentero 的形态拆分:
 
 - **根包** `dsh-plugin-template-monorepo`:组合 bundle,只携带一份 `cordis.patch.yml` + `dependencies`(两个子包)。用户 `dsh plugin add` 根包,即同时装上全部子插件。
 - **`packages/host`**:Node 侧插件——`template_greet` tool、`/dsh-plugin-template/api/greeting` 路由(每请求鉴权、fail-closed)、`.volatile()` 配置。
@@ -65,7 +65,7 @@ dsh plugin --profile web add ./dsh-plugin-template-monorepo-0.1.1.tgz  # GitHub 
 
 ## 改名
 
-把模板变成你的插件:全局替换根 `package.json`、`cordis.patch.yml`、两个子包 `package.json`、`src/*/index.ts` 的 `PLUGIN_ID`/`PANEL_ID`、`GREETING_ROUTE`、`scripts/register.sh` 与 locale 元信息中的 `dsh-plugin-template` 等标识,然后 `pnpm run check` 确认。
+把模板变成你的插件:优先用模板集合仓库根目录的 `node scripts/create-plugin.mjs <target> --template mono --name <包名>`,它会复制并一次改好根包、`cordis.patch.yml`、两个子包与脚本里的全部标识。手动复制时才需要逐项替换根 `package.json`、`cordis.patch.yml`、两个子包 `package.json`、`src/*/index.ts` 的 `PLUGIN_ID`/`PANEL_ID`、`GREETING_ROUTE`、`scripts/register.sh` 与 locale 元信息中的 `dsh-plugin-template` 等标识,然后 `pnpm run check` 确认。
 
 ## License
 

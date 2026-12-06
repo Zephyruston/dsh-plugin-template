@@ -8,6 +8,23 @@
 
 维护本仓库(改模板、升级依赖、适配新 dsh 版本)时遵守本文件;给模板内部写码时遵守对应模板的 `AGENTS.md`。
 
+## 用模板起步插件(agent 流程)
+
+用户 clone 本仓库后,常直接说"用这个模板创建一个名为 dsh-xxx 的插件,放到 <目录>"。**不要手工复制目录、也不要逐项改名**,按下面执行:
+
+1. 从请求里取三件事:目标目录、包名、形态(`single` / `mono`)。缺目录或包名就直接问;形态没说清问一次:单包(host + client + tool 同包)还是组合包(根 bundle + 子包),用户不在意就选 `single`。
+2. 在仓库根运行:
+
+   ```sh
+   node scripts/create-plugin.mjs <目标目录> --template <single|mono> --name <包名> [--repo owner/name] [--author "名字"]
+   ```
+
+   脚本负责复制模板与 `.agents/`、改写包名/tool 名/路由/CSS 前缀/作者/仓库字段、`git init`、`pnpm install`、`pnpm run build`。`--repo` 只在用户给了 GitHub 仓库时传;作者默认取 `git config user.name`,取不到时脚本会报错,此时补 `--author`。目标目录非空、包名不合法时按脚本提示修正,不要绕过。
+3. 没有 pnpm 或网络不可用时加 `--no-install`,然后告诉用户自己在生成目录里跑 `pnpm install && pnpm run build`。
+4. 装好依赖后,在生成仓库跑 `pnpm run check --full` 确认基线全绿(用了 `--no-install` 就等用户装完再跑),再向用户汇报:插件名、落点、下一步(`pnpm run register` 或 `pnpm run sandbox`),以及仍需替换的示例内容(tool/route/panel、README 与 `locale/*.json` 的文案)。
+
+参数细节见 `node scripts/create-plugin.mjs --help`;它改写的标识清单与两模板 `CONTRIBUTING.md` 的改名说明一致。
+
 ## dsh 版本同步(本文件的核心职责)
 
 dsh 处于 developer preview,迭代快且有 breaking changes。每当 deepseek-harness 发布新版本(新 rc 线或 stable),按以下流程同步两套模板。
@@ -74,6 +91,7 @@ CI 的 `dsh-plugin-checker` 只用 `latest` 测一条线;**per-line 验证**用 
 - `reference/` 只读对照:只 pull,不提交、不改造,模板代码不得 import 它。
 - 两模板的公共工程件(`.oxlintrc.json`/`.oxlintrc.staged.json`、`lefthook.yml`、`.jscpd.json`、AGENTS 铁律、闸门构成)保持同构;改一份必须同步另一份,并在 commit 里体现。
 - 新增闸门时,两个模板都要接上才算完成;只对单一形态有意义的闸门,在另一方的 CONTRIBUTING.md 注明原因。
+- 脚手架 `scripts/create-plugin.mjs` 改写的标识必须与两模板 `CONTRIBUTING.md`/`README.md` 的改名说明一致;改脚本后按根 `README.md`「维护本仓库」用两种形态各生成一次并跑 `check --full`。
 
 ## 完成标准
 

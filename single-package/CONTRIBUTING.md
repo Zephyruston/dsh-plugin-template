@@ -50,12 +50,12 @@ pnpm run web         # 打开终端打印的带 token URL
 ```yaml
 - insert:
     - id: dsh-plugin-template
-      name: /绝对路径/到/single-package/src/host/index.ts
+      name: /绝对路径/到/仓库根/src/host/index.ts
 ```
 
 ```sh
 cd /path/to/deepseek-harness
-pnpm dsh web --patch /绝对路径/到/single-package/dev.patch.yml --no-open
+pnpm dsh web --patch /绝对路径/到/仓库根/dev.patch.yml --no-open
 ```
 
 本机私有配置写 `~/.dsh/profiles/web/cordis.patch.yml`,不进 git。
@@ -101,7 +101,7 @@ tgz 是单包自包含的;monorepo 那个 `bundleDependencies` 闸门不适用(�
 
 ## 改名 checklist(把模板变成你的插件)
 
-全局替换以下标识后跑一遍 `pnpm run check` 确认:
+优先用模板集合仓库根的 `node scripts/create-plugin.mjs <target> --template single --name <包名>`:下表由脚本一次完成。只有手动复制模板时才需要逐项替换,替换后跑一遍 `pnpm run check` 确认。
 
 | 旧值 | 出现位置 |
 |---|---|
