@@ -36,7 +36,7 @@ dsh 处于 developer preview,迭代快且有 breaking changes。每当 deepseek-
    ```sh
    curl -s https://registry.npmjs.org/@deepseek-ai/dsh/<新版本> | jq '.dependencies | with_entries(select(.key | test("cordis|schemastery")))'
    ```
-   模板的 devDeps 钉到 dsh 该版本实际依赖的精确版。当前事实:0.2.2 线(rc.1–rc.5)→ cordis 4.1.0、schemastery 3.19.0;0.3.0-alpha.1 → cordis 4.2.0-alpha.4、schemastery 3.20.0-alpha.4。两线同时支持时 devDeps 钉最新线(见第 2 步)。
+   模板的 devDeps 钉到 dsh 该版本实际依赖的精确版。当前事实:0.2.2 线(rc.1–rc.5)→ cordis 4.1.0、schemastery 3.19.0;0.3.0 线 → cordis 4.2.0、schemastery 3.20.0(alpha.1 时为 4.2.0-alpha.4、3.20.0-alpha.4,rc.1 起转正)。两线同时支持时 devDeps 钉最新线(见第 2 步)。
 3. **变更内容**:`cd reference/deepseek-harness && git pull && pnpm install` 后看 git log 与 docs;插件相关重点:
    - `docs/user/develop/`(插件 API:生命周期、config、发布清单)
    - `docs/cookbook/`(tool、settings card 等)
@@ -60,7 +60,7 @@ dsh 处于 developer preview,迭代快且有 breaking changes。每当 deepseek-
 
 ### 第 2 步:版本策略(union floors)
 
-- semver 范围不跨 prerelease 元组:`">=0.2.2-rc.1"` 匹配不到 `0.2.3-rc.1`,也匹配不到 `0.3.0-alpha.1`。**新线落地时**,peer 与 `engines.dsh` 改为 union floors:`">=0.2.2-rc.1 || >=0.3.0-alpha.1"`;stable 线终版(`0.2.2`、`0.3.0`)必须落在 range 内。cordis/schemastery 同理写成 `~4.1.0 || ~4.2.0-alpha.4`。
+- semver 范围不跨 prerelease 元组:`">=0.2.2-rc.1"` 匹配不到 `0.2.3-rc.1`,也匹配不到 `0.3.0-alpha.1`。**新线落地时**,peer 与 `engines.dsh` 改为 union floors:`">=0.2.2-rc.1 || >=0.3.0-alpha.1"`;stable 线终版(`0.2.2`、`0.3.0`)必须落在 range 内。cordis/schemastery 同理写成 `~4.1.0 || ~4.2.0-alpha.4`(`~4.2.0-alpha.4` 已覆盖转正后的 `4.2.0`)。
 - 支持窗口:dev preview 期默认支持**最新线 + 前一条线**;窗口外的线进入 manifest 闸门的 refused 表(`0.1.7`、`0.2.0-rc.1` 这类),`engines.dsh` 必须拒绝它们。
 - devDeps 精确 pin(不带 `^`/`~`)到**最新支持线**的版本,保证 `check --full`/构建真的按新线类型编译;更早的线靠 union floors 继续准入,行为差异在源码里用可选分支兜住(如 `WebRoute.auth` 与 0.2.x connection fence)。
 
