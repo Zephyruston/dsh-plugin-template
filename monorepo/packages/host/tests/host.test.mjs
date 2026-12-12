@@ -34,14 +34,15 @@ test('Config applies defaults and wraps volatile fields', () => {
   assert.equal(config.suffix.get(), '')
 })
 
-test('rejectionOf fails closed without a connection service', () => {
-  assert.deepEqual(rejectionOf({ get: () => undefined }, {}), { error: 'unauthorized' })
+test('rejectionOf skips the fence on dsh 0.3, where the WebServer admits the route', () => {
+  assert.equal(rejectionOf({ get: () => undefined }, {}), undefined)
 })
 
-test('the route answers an authorized request and honors rejections', () => {
+test('the route answers an authorized request and honors the dsh 0.2 fence', () => {
   const authorized = { get: () => ({ requestRejection: () => undefined }) }
   const route = createGreetingRoute(authorized, style)
   assert.equal(route.path, GREETING_ROUTE)
+  assert.equal(route.auth, 'required')
   const ok = respond(route.handler, '/dsh-plugin-template/api/greeting?name=Ada')
   assert.equal(ok.status, 200)
   assert.deepEqual(JSON.parse(ok.body), { text: 'Hi, Ada!' })

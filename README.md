@@ -85,10 +85,10 @@ cd single-package && pnpm install && pnpm run check --full   # monorepo 同理
 ## 对齐了哪些官方精华
 
 - **deepseek-harness 本体**:AGENTS.md 规范(English only、no comments、≤1000 行、registrations are effects、no `as unknown`、fail loud)、lefthook 三段式(pre-commit staged lint `typeAware:false` / pre-push typecheck)、jscpd duplication 门禁、`CLAUDE.md` symlink、本地快闸门 vs CI 穷尽门禁的分层证据哲学
-- **dsh-context**:host/client/shared 三分结构、tsdown client 产物协议(ModuleLoader banner + bundle 纯度门)、oxlint type-aware 规则集、tsc 全严格(`noUncheckedIndexedAccess` + `exactOptionalPropertyTypes`)、per-file 100% coverage、**check 盖章机制**(worktree tree-hash + TTL + 竞态保护)、i18n 四重测试(key/死 key/typo/占位符)、manifest lockstep 兼容测试、`engines.dsh` union floors、每请求鉴权 fail-closed、release 走 `dsh-plugin-checker` action 真实安装验证
+- **dsh-context**:host/client/shared 三分结构、tsdown client 产物协议(ModuleLoader banner + bundle 纯度门)、oxlint type-aware 规则集、tsc 全严格(`noUncheckedIndexedAccess` + `exactOptionalPropertyTypes`)、per-file 100% coverage、**check 盖章机制**(worktree tree-hash + TTL + 竞态保护)、i18n 四重测试(key/死 key/typo/占位符)、manifest lockstep 兼容测试、`engines.dsh` union floors、路由级鉴权 fail-closed(0.3 `WebRoute.auth`,0.2 兼容 fence)、release 走 `dsh-plugin-checker` action 真实安装验证
 - **agentero-dsh-plugin**:monorepo 组合包形态、根包只带 patch + workspace 依赖、esbuild externals 纪律 + 产物哨兵(`__ModuleLoader__` 开头 + `node --check`)、全包原子 bump、tag↔版本一致性 CI 门禁
 - **dsh-guizang-design**:skill 容器样板(`ctx.skills.registerProvider` + `rank: 600` 让位用户自装)、locale `meta` 元信息
-- **dsh-media-desk**:`requestRejection` 每请求鉴权、shape-guard 防御式编程、**dev-sandbox 隔离调试**(独立 `DSH_HOME` 不碰用户 profile)、prepack 发布构建门禁
+- **dsh-media-desk**:路由级鉴权(`WebRoute.auth`;0.2.x `requestRejection` 兼容分支)、shape-guard 防御式编程、**dev-sandbox 隔离调试**(独立 `DSH_HOME` 不碰用户 profile)、prepack 发布构建门禁
 
 ## License
 

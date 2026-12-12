@@ -4,13 +4,16 @@ import type { Context } from '@deepseek-ai/cordis'
 import type { WebRoute } from '@deepseek-ai/dsh-host-webserver'
 import { formatGreeting, GREETING_ROUTE, type GreetingStyle } from './greeting.ts'
 
+/** The 0.2.x connection fence; dsh 0.3 authorizes routes through `auth` instead. */
 interface ConnectionFace {
   requestRejection?: (input: { headers: IncomingMessage['headers'] }) => unknown
 }
 
 export function rejectionOf(ctx: Context, headers: IncomingMessage['headers']): unknown {
   const connection = ctx.get('connection') as ConnectionFace | undefined
-  if (typeof connection?.requestRejection !== 'function') return { error: 'unauthorized' }
+  // dsh 0.2.x: the connection service owns the Host/Origin and Peer fence.
+  // dsh 0.3+: WebServer.authorize runs before dispatch, so this fence is gone and `auth` below decides.
+  if (typeof connection?.requestRejection !== 'function') return undefined
   return connection.requestRejection({ headers })
 }
 
@@ -25,6 +28,9 @@ export function createGreetingRoute(ctx: Context, style: () => GreetingStyle): W
   return {
     kind: 'exact',
     path: GREETING_ROUTE,
+    // dsh 0.3+: the WebServer refuses an unauthenticated request before the handler runs; omit to keep this
+    // default, or use 'anonymous' only for a deliberately public endpoint.
+    auth: 'required',
     handler: (req: IncomingMessage, res: ServerResponse) => {
       const rejection = rejectionOf(ctx, req.headers)
       if (rejection) {

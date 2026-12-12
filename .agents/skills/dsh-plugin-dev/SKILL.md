@@ -28,7 +28,7 @@ description: 开发 DeepSeek Harness (dsh) 插件:插件类型决策(服务模�
 - 向**别人声明**的槽贡献内容必须 `ctx.slots.inject('槽名', ...)`,不能裸 register
 
 **3. 接入外部** —— 把外部世界带进 harness
-- HTTP API / 独立应用:`inject: ['webServer']` + `ctx.webServer.register({ kind: 'prefix', path, handler })`;每个请求先过 `connection.requestRejection({ headers })` 鉴权,失败 fail-closed 返回 403(范例 `src/host/route.ts`);POST + buffered body 走 `ctx.get('connection').fetch.register`(dsh-context 的 14 条 API 范式)
+- HTTP API / 独立应用:`inject: ['webServer']` + `ctx.webServer.register({ kind: 'prefix', path, auth: 'required', handler })`;dsh 0.3 起鉴权在路由上声明(`'required'` 默认 / `'anonymous'` / `'deny'`,也可传函数),未通过则在 handler 之前被拒,handler 可选接收 `peer` 参数;0.2.x 没有该字段,继续用 `ctx.get('connection').requestRejection({ headers })` fail-closed(范例 `src/host/route.ts` 两条线都兼容);POST + buffered body 走 `ctx.get('connection').fetch.register`(dsh-context 的 14 条 API 范式)
 - 协议驱动(别的客户端接进来):经 `agents` 创建/恢复 agent,把协议请求映射为 `followup()`/`cancel()`(ACP stdio 模式,上游 packages/acp 是完整样本)
 - 新模型 provider:`ctx.llm.registerAdapter(providers, adapter)`(LlmAdapter 子类)
 
@@ -111,5 +111,5 @@ DSH_HOME="$PWD/.tmp/dsh-home" dsh web --patch ./dev.patch.yml --no-open --port 0
 ## 硬边界
 
 - 不把本机绝对路径写进会提交的 `cordis.patch.yml`;sandbox 里需要的本机 patch 配置写 `.tmp/dsh-home/profiles/web/cordis.patch.yml`(`.tmp/` 已 gitignore,不会进库)。
-- 依赖钉版:`@deepseek-ai/*` 在 devDependencies 里精确 pin(如 `0.2.2-rc.1`),运行时需要的再进 peerDependencies;npm 上这些包的 `latest` tag 是占位版本,绝不能装 `latest`。
+- 依赖钉版:`@deepseek-ai/*` 在 devDependencies 里精确 pin(如 `0.3.0-alpha.1`;cordis/schemastery 跟随 dsh 该版本的依赖声明,如 `4.2.0-alpha.4` / `3.20.0-alpha.4`),运行时需要的再进 peerDependencies;npm 上这些子包的 `latest`/`next` tag 可能滞后,绝不能装 `latest`,要用 `npm view <pkg> versions` 确认真实版本。
 - 改完代码提交前走 dsh-plugin-quality 的 check 闸门,全绿才算完成。

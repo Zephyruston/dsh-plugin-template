@@ -88,7 +88,7 @@ gh release create v0.1.1 dist/dsh-plugin-template-0.1.1.tgz \
 ## 版本与兼容(三渠道共用)
 
 - `engines.dsh` 是安装与启动的唯一准入判据;一旦声明它,`peerDependencies` 里的 dsh 范围**完全被忽略**(peer 只服务 pnpm 与类型检查)。
-- dsh 用 `satisfies(version, range, { includePrerelease: true })` 比较,预发布参与匹配:`>=0.2.2-rc.1` 能匹配 `0.2.3-rc.1`;但 `<0.3.0` 也会放行 `0.3.0-rc.1`,要挡住下一线的预发布得用 `^` 形式。换线时按根 `AGENTS.md` 的 lockstep 清单更新 peer 与 `engines.dsh`。
+- dsh 用 semver 默认规则比较 `engines.dsh`(不带 `includePrerelease`):预发布只有在 range 里出现同 `major.minor.patch` 元组的预发布比较符时才匹配。所以 `>=0.2.2-rc.1` 既不匹配 `0.3.0-alpha.1`,也不匹配 `0.3.0-rc.1`;跨线必须写 union floors(`>=0.2.2-rc.1 || >=0.3.0-alpha.1`),`<0.3.0` 同样挡不住 0.3 线的预发布。换线时按根 `AGENTS.md` 的 lockstep 清单更新 peer 与 `engines.dsh`。
 - 空串、非法 range、`workspace:` 拒绝所有版本;非字符串视为 manifest 损坏。
 - 被拒的补救:`dsh plugin --profile <p> allow-version <pkg>@<ver> --dsh-version <exact> --accept-risk`,配套 `version-exemptions` / `revoke-version`;记录在 profile 的 `compatibility.json`,只对精确的包版本×宿主版本生效,升级不继承。自己维护的插件应改 range,而不是要豁免。
 - 换 dsh 版本线时按根 `AGENTS.md` 的 lockstep 清单改,`engines.dsh` 与 devDeps 精确钉版同步。

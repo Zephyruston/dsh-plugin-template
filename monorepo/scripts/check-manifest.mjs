@@ -48,10 +48,10 @@ for (const name of bundled) {
 
 assert.ok(rootManifest.engines?.dsh !== undefined)
 const range = rootManifest.engines.dsh
-for (const admitted of ['0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.4', '0.2.2-rc.5', '0.2.2', '0.2.3']) {
+for (const admitted of ['0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.4', '0.2.2-rc.5', '0.2.2', '0.2.3', '0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0']) {
   if (!satisfies(admitted, range)) fail(`engines.dsh must admit ${admitted}`)
 }
-for (const refused of ['0.1.7', '0.2.0-rc.1', '0.3.0-rc.1', '0.3.0']) {
+for (const refused of ['0.1.7', '0.2.0-rc.1', '0.2.1']) {
   if (satisfies(refused, range)) fail(`engines.dsh must refuse ${refused}`)
 }
 

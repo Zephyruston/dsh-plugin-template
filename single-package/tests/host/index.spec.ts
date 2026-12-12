@@ -72,6 +72,8 @@ test('registers the greet tool and the greeting route', async () => {
   assert.equal(tools.registered.length, 1)
   assert.equal(tools.registered[0]?.name, 'template_greet')
   assert.equal(route.path, GREETING_ROUTE)
+  // dsh 0.3 authorizes before dispatch; the route must not be reachable anonymously.
+  assert.equal(route.auth, 'required')
 })
 
 test('the tool renders the configured greeting through the model-facing output', async () => {
@@ -101,13 +103,14 @@ test('the route greets a generic subject when the request carries no URL or quer
   assert.deepEqual(JSON.parse(answer.body), { text: 'Hi, world!' })
 })
 
-test('the route fails closed when no connection service can authorize the request', async () => {
+test('the handler runs on dsh 0.3, where the WebServer already admitted the request', async () => {
   const { route } = await boot()
-  const answer = respond(route.handler, GREETING_ROUTE)
-  assert.equal(answer.status, 403)
+  const answer = respond(route.handler, `${GREETING_ROUTE}?name=Ada`)
+  assert.equal(answer.status, 200)
+  assert.deepEqual(JSON.parse(answer.body), { text: 'Hello, Ada!' })
 })
 
-test('the route honors the connection service rejection', async () => {
+test('the route still honors the dsh 0.2 connection service rejection', async () => {
   const { ctx, route } = await boot()
   ctx.provide('connection', { requestRejection: () => ({ error: 'denied' }) })
   const answer = respond(route.handler, `${GREETING_ROUTE}?name=Ada`)
