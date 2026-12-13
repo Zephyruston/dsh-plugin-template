@@ -52,6 +52,7 @@
     "publint": "publint",
     "test": "vitest run --coverage",
     "check": "node scripts/run-bash.mjs scripts/check.sh",
+    "template:check": "node scripts/template-check.mjs",
     "release": "node scripts/run-bash.mjs scripts/publish.sh",
     "prepare": "lefthook install || true && tsdown",
     "prepack": "tsdown && node scripts/check-artifacts.mjs"

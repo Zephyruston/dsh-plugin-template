@@ -60,6 +60,7 @@ dsh 处于 developer preview,迭代快且有 breaking changes。每当 deepseek-
 | Node 类型指令、patch、locale 等约定 | 各模板 `AGENTS.md` | 同左 |
 | skill 里的闭合分线示例与流程描述 | `.agents/skills/dsh-plugin-publish`、`dsh-plugin-quality` | 同左(仓库根共享一份) |
 | 两模板公共工程件与契约同构 | 根 `scripts/check-template-parity.mjs` | 同左 |
+| 生成仓库模板漂移检查 | `scripts/template-check.mjs` + `pnpm run template:check` | 同左 |
 
 ### 第 2 步:版本策略(闭合分线)
 

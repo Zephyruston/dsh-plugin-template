@@ -69,6 +69,7 @@ pnpm run typecheck   # tsc strict(tests 项目连带检查 src)
 pnpm run duplication # jscpd 克隆检测
 pnpm run publint     # npm 发布视图闭包检查(需先 build)
 pnpm run check       # lint + typecheck + duplication + test 并发,提交前必须全绿
+pnpm run template:check -- --template <模板仓库路径>  # 只读报告模板受管文件漂移
 ```
 
 `check` 绿跑会把 worktree tree-hash 盖进 `.tmp/check.stamp`(60 分钟 TTL):内容未变时跳过,`--full` 强制重跑。`tests/compat/manifest.spec.ts` 是发布 lockstep 门禁:`@deepseek-ai/*` 精确钉版、`engines.dsh` 严格等于 `compatibility.json` 的闭合分线 union、peer/pin 一致、probes 准入/拒绝、每条支持线的源码标记、`files` 白名单覆盖全部 exports 目标。新增 dsh 版本线按 [UPGRADING.md](UPGRADING.md) 执行。

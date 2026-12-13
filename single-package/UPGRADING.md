@@ -2,6 +2,21 @@
 
 `compatibility.json` 是支持的 dsh 版本的唯一事实源。`package.json` 的 `engines.dsh`、dsh peer 范围和 `@deepseek-ai/*` 精确钉版都必须与它一致；compat 闸门会在 `pnpm run check` 时校验。
 
+## 第 0 步:同步模板受管文件
+
+如果仓库有 `.dsh-template.json`,先运行:
+
+```sh
+pnpm run template:check -- --template <模板仓库路径>
+# 或 DSH_TEMPLATE_HOME=<模板仓库路径> pnpm run template:check
+```
+
+它只读,报告模板是否落后、`UPGRADING.md`/skills 是否漂移、`compatibility.json` 是否缺少模板新增的版本线,以及本地 `engines.dsh`/钉版/peer/源码标记是否一致。
+
+按报告同步**受管文件**:`.agents/skills/*`、`UPGRADING.md`、`compatibility.json` 的 `schema/lines/current`(不要照抄 `pins`/`peers`,它们按本插件当前线填写)、`AGENTS.md` 的 Compatibility 段、`.github/workflows/`、`scripts/` 里的 compat/产物闸门。不要动 `src/`、README、locale、业务测试。
+
+模板仓库不在本地时,先 clone 或更新到最新 `dsh-v*` tag;模板仓库路径也可以指向集合仓库根或具体模板目录。
+
 ## 范围规则
 
 每条线写闭合区间，例如：

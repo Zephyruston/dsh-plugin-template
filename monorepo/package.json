@@ -27,6 +27,7 @@
     "manifest": "node scripts/check-manifest.mjs",
     "test": "node --test packages/*/tests/*.test.mjs",
     "check": "node scripts/check.mjs",
+    "template:check": "node scripts/template-check.mjs",
     "bump": "node scripts/bump-version.mjs",
     "register": "bash scripts/register.sh",
     "sandbox": "bash scripts/dev-sandbox.sh",

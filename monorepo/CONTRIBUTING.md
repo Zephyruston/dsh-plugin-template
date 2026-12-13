@@ -67,6 +67,7 @@ pnpm run typecheck   # 逐包双 tsconfig
 pnpm run duplication # jscpd 克隆检测
 pnpm run manifest    # 发布 lockstep:三包同版、@deepseek-ai/* 精确钉版、engines.dsh 等于 compatibility.json union、probes 与源码标记、exports/files 一致
 pnpm run check       # lint + typecheck + duplication + manifest + test 并发,提交前必须全绿
+pnpm run template:check -- --template <模板仓库路径>  # 只读报告模板受管文件漂移
 ```
 
 `check` 绿跑会把 worktree tree-hash 盖进 `.tmp/check.stamp`(60 分钟 TTL):内容未变时跳过,`--full` 强制重跑。新增 dsh 版本线按 [UPGRADING.md](UPGRADING.md) 执行。

@@ -54,6 +54,7 @@ A DeepSeek Harness plugin template as a pnpm monorepo: one root bundle composes 
 - `pnpm test` — `node --test packages/*/tests/*.test.mjs`: pure-logic tests over TS sources, no build step, no DOM (component-level browser tests live in the single-package template).
 - `pnpm run manifest` — the publication lockstep gate: exact `@deepseek-ai/*` pins, `engines.dsh` equality with the `compatibility.json` union, probe admission/refusal, per-line source markers in `packages/host/src/route.ts`, one shared version across all packages, peer/pin agreement, exports targets existing and covered by `files`. It goes red when a dsh line or a package boundary changes; fix via `UPGRADING.md`.
 - `pnpm -r exec publint` — validates each package's npm publication view (run after build; CI runs it).
+- `pnpm run template:check` — read-only drift report against a template checkout: `UPGRADING.md`, skills, newer `compatibility.json` lines, and local engines/pins/peers/source markers. Pass `--template <path>` or set `DSH_TEMPLATE_HOME`; it never writes.
 - `pnpm run bump <version>` — atomic version bump across the root and every sub-package; versions always move together.
 - `pnpm run register` / `scripts/dev-sandbox.sh` / `pnpm run release` — install into a local dsh profile / an isolated `DSH_HOME` sandbox that never touches `~/.dsh` / build and publish all packages (`pnpm -r publish` orders sub-packages before the root).
 

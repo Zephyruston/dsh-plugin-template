@@ -32,7 +32,7 @@ dsh plugin --profile web add ./dsh-plugin-template-monorepo-0.1.1.tgz  # GitHub 
 
 ## 升级 dsh 版本线
 
-`compatibility.json` 是支持的 dsh 版本的唯一事实源:分线范围、精确钉版、peer 范围和源码标记都从它校验。新增或调整版本线按 [UPGRADING.md](UPGRADING.md) 执行,`pnpm run check` 的 manifest 闸门会拒绝开区间、钉版不符、peer 不一致或缺少源码标记的改动。
+`compatibility.json` 是支持的 dsh 版本的唯一事实源:分线范围、精确钉版、peer 范围和源码标记都从它校验。新增或调整版本线按 [UPGRADING.md](UPGRADING.md) 执行,`pnpm run check` 的 manifest 闸门会拒绝开区间、钉版不符、peer 不一致或缺少源码标记的改动。升级前先跑 `pnpm run template:check -- --template <模板仓库路径>` 只读检查模板受管文件是否漂移。
 
 ## 工程链(与单包模板的差异)
 

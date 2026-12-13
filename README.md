@@ -74,7 +74,7 @@ node scripts/check-template-parity.mjs          # 两模板公共工程件/compa
 node scripts/fleet-doctor.mjs <插件目录>         # 批量体检生成仓库的来源、兼容声明、skill 与产物闸门
 ```
 
-`single-package/compatibility.json` 与 `monorepo/compatibility.json`、两份 `UPGRADING.md` 必须逐字节一致;parity 脚本会拦住漂移。
+`single-package/compatibility.json` 与 `monorepo/compatibility.json`、两份 `UPGRADING.md`、两份 `scripts/template-check.mjs` 必须逐字节一致;parity 脚本会拦住漂移。生成仓库里用 `pnpm run template:check -- --template <模板仓库路径>` 只读检查模板漂移;它报告 `UPGRADING.md`/skills/新增版本线/本地钉版与源码标记差异,不写文件。
 
 `reference/` 存放官方仓库本地 clone(gitignored,只读对照):`cd reference/deepseek-harness && git pull && pnpm install` 更新。**dsh 出新版本时的同步协议(lockstep 清单、`compatibility.json` 闭合分线、验证五连)见根 [AGENTS.md](AGENTS.md)**——那是本仓库维护的入口文件。
 
