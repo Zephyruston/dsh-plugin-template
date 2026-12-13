@@ -65,11 +65,11 @@ pnpm test            # node --test 直接跑 packages/*/tests/*.test.mjs,无需�
 pnpm run lint        # oxlint(type-aware)
 pnpm run typecheck   # 逐包双 tsconfig
 pnpm run duplication # jscpd 克隆检测
-pnpm run manifest    # 发布 lockstep:三包同版、@deepseek-ai/* 精确钉版、engines.dsh 线准入、exports/files 一致
+pnpm run manifest    # 发布 lockstep:三包同版、@deepseek-ai/* 精确钉版、engines.dsh 等于 compatibility.json union、probes 与源码标记、exports/files 一致
 pnpm run check       # lint + typecheck + duplication + manifest + test 并发,提交前必须全绿
 ```
 
-`check` 绿跑会把 worktree tree-hash 盖进 `.tmp/check.stamp`(60 分钟 TTL):内容未变时跳过,`--full` 强制重跑。
+`check` 绿跑会把 worktree tree-hash 盖进 `.tmp/check.stamp`(60 分钟 TTL):内容未变时跳过,`--full` 强制重跑。新增 dsh 版本线按 [UPGRADING.md](UPGRADING.md) 执行。
 
 测试哲学:只测纯逻辑(route 处理、config 解析、URL 构造、i18n 四重断言),把副作用都参数化到可注入的位置。浏览器组件级测试(jsdom + mount kit)见模板集合里的单包模板。本地调试默认走 sandbox:`bash scripts/dev-sandbox.sh`(或 `pnpm run sandbox`)在隔离 `DSH_HOME`(`.tmp/dsh-home`)里装插件并启动,永不触碰 `~/.dsh`;仅当要把插件装进日常使用的 dsh web 验收时,才用 `pnpm run register` + `pnpm run web`。
 

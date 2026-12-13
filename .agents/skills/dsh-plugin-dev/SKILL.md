@@ -5,7 +5,7 @@ description: 开发 DeepSeek Harness (dsh) 插件:插件类型决策(服务模�
 
 # dsh-plugin-dev
 
-开发 DeepSeek Harness (dsh) 插件。单包形态是 host + client + tool 同包,组合包形态是根 bundle + 子包(模板集合仓库里分别是 `single-package/` 与 `monorepo/`)。改动任何插件代码前,先读仓库根的 `AGENTS.md`。
+开发 DeepSeek Harness (dsh) 插件。单包形态是 host + client + tool 同包,组合包形态是根 bundle + 子包。改动任何插件代码前,先读仓库根的 `AGENTS.md`;支持的 dsh 版本线和源码标记以 `compatibility.json` 为准,新增线按 `UPGRADING.md`。
 
 ## 第一步:确定插件类型(新建时先问,不要猜)
 
@@ -45,7 +45,7 @@ description: 开发 DeepSeek Harness (dsh) 插件:插件类型决策(服务模�
 - **斜杠命令/输入触发**:client `inputTriggers.registerSource({ trigger: '/', name: '命令名' })`(dsh-context 的 `/context` 范式)
 - **多语言**:`ctx.locale.register(命名空间, { en: {...}, zh: {...} })` + `ctx.locale.bind`;zh/en 是源语言,必须有测试保证各语言 key 集一致
 
-### 真实样本对照(模板集合的 `reference/` 下,动手前值得开箱读)
+### 真实样本对照(本地有 `reference/` 时,动手前值得开箱读)
 
 | 样本 | 能力组合 |
 |---|---|
@@ -111,5 +111,5 @@ DSH_HOME="$PWD/.tmp/dsh-home" dsh web --patch ./dev.patch.yml --no-open --port 0
 ## 硬边界
 
 - 不把本机绝对路径写进会提交的 `cordis.patch.yml`;sandbox 里需要的本机 patch 配置写 `.tmp/dsh-home/profiles/web/cordis.patch.yml`(`.tmp/` 已 gitignore,不会进库)。
-- 依赖钉版:`@deepseek-ai/*` 在 devDependencies 里精确 pin(如 `0.3.0-rc.1`;cordis/schemastery 跟随 dsh 该版本的依赖声明,如 `4.2.0` / `3.20.0`),运行时需要的再进 peerDependencies;npm 上这些子包的 `latest`/`next` tag 可能滞后,绝不能装 `latest`,要用 `npm view <pkg> versions` 确认真实版本。
+- 依赖钉版:`@deepseek-ai/*` 在 devDependencies 里精确 pin(如 `0.3.0-rc.1`;cordis/schemastery 跟随 dsh 该版本的依赖声明,如 `4.2.0` / `3.20.0`),运行时需要的再进 peerDependencies;npm 上这些子包的 `latest`/`next` tag 可能滞后,绝不能装 `latest`,要用 `npm view <pkg> versions` 确认真实版本。支持的线和精确钉版统一写在 `compatibility.json`,compat 闸门会校验。
 - 改完代码提交前走 dsh-plugin-quality 的 check 闸门,全绿才算完成。

@@ -2,7 +2,7 @@
 
 一个 DeepSeek Harness (dsh) 插件模板:单包内含 host 工具、HTTP 路由与浏览器面板。
 
-> 本目录是模板仓库的一半:**复制整个目录(含隐藏文件)作为新插件的仓库根来使用**,完整流程见[根仓库 README](../README.md) 的「用模板起步一个新插件」;改名 checklist 在 [CONTRIBUTING.md](CONTRIBUTING.md) 末尾。直接在本目录里开发也可以(模板维护视角)。
+> 本目录是模板仓库的一半:用集合仓库根的脚手架生成新插件;生成后的仓库从 [CONTRIBUTING.md](CONTRIBUTING.md) 和 [UPGRADING.md](UPGRADING.md) 开始。直接在本目录里开发也可以(模板维护视角)。
 
 ## 这是什么
 
@@ -35,6 +35,10 @@ pnpm run web          # dsh web --no-open
 dsh plugin --profile web add dsh-plugin-template                 # npm
 dsh plugin --profile web add ./dsh-plugin-template-0.1.1.tgz     # GitHub Release 的 tgz
 ```
+
+## 升级 dsh 版本线
+
+`compatibility.json` 是支持的 dsh 版本的唯一事实源:分线范围、精确钉版、peer 范围和源码标记都从它校验。新增或调整版本线按 [UPGRADING.md](UPGRADING.md) 执行,`pnpm run check` 的 compat 闸门会拒绝开区间、钉版不符、peer 不一致或缺少源码标记的改动。
 
 ## 使用
 

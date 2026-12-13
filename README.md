@@ -40,7 +40,7 @@ pnpm run check --full
 pnpm run register        # 或 pnpm run sandbox
 ```
 
-`--template mono` 换成组合包形态。脚本会复制模板与 `.agents/` 里的三个 skill,改写包名(mono 同时派生 `<name>-host` / `<name>-panel`)、tool 名、路由、CSS 前缀、作者与仓库字段,然后 `git init` + 装依赖 + 构建。`--repo` 省略时移除 `repository`/`homepage`/`bugs`;`--tool` 默认 `<name>_greet`;`--author` 默认取 `git config user.name`;`--no-install` 跳过安装与构建。
+`--template mono` 换成组合包形态。脚本会复制模板与 `.agents/` 里的三个 skill,改写包名(mono 同时派生 `<name>-host` / `<name>-panel`)、tool 名、路由、CSS 前缀、作者与仓库字段,写入 `.dsh-template.json` 来源记录(模板 commit/tag、改名表、skill 哈希),然后 `git init` + 装依赖 + 构建。`--repo` 省略时移除 `repository`/`homepage`/`bugs`;`--tool` 默认 `<name>_greet`;`--author` 默认取 `git config user.name`;`--no-install` 跳过安装与构建。生成仓库的 `UPGRADING.md` 是新增 dsh 版本线的入口。
 
 面板 UI 开发另需按「配套 skills」里的命令,把外部指南项目级装进新仓库(gitignored,不随模板复制)。
 
@@ -67,9 +67,16 @@ pnpm run web        # 启动 dsh web,改码后重启即可看到效果
 cd single-package && pnpm install && pnpm run check --full   # monorepo 同理
 ```
 
-`node scripts/create-plugin.mjs --help` 是脚手架入口。改动它之后,用 `--template single` 与 `--template mono` 各生成一个临时仓库,跑 `pnpm run check --full` 确认基线仍绿。
+`node scripts/create-plugin.mjs --help` 是脚手架入口。改动它之后,用 `--template single` 与 `--template mono` 各生成一个临时仓库,跑 `pnpm run check --full` 确认基线仍绿。日常维护另有两个只读脚本:
 
-`reference/` 存放官方仓库本地 clone(gitignored,只读对照):`cd reference/deepseek-harness && git pull && pnpm install` 更新。**dsh 出新版本时的同步协议(lockstep 清单、union floors、验证五连)见根 [AGENTS.md](AGENTS.md)**——那是本仓库维护的入口文件。
+```sh
+node scripts/check-template-parity.mjs          # 两模板公共工程件/compatibility/UPGRADING 是否同构
+node scripts/fleet-doctor.mjs <插件目录>         # 批量体检生成仓库的来源、兼容声明、skill 与产物闸门
+```
+
+`single-package/compatibility.json` 与 `monorepo/compatibility.json`、两份 `UPGRADING.md` 必须逐字节一致;parity 脚本会拦住漂移。
+
+`reference/` 存放官方仓库本地 clone(gitignored,只读对照):`cd reference/deepseek-harness && git pull && pnpm install` 更新。**dsh 出新版本时的同步协议(lockstep 清单、`compatibility.json` 闭合分线、验证五连)见根 [AGENTS.md](AGENTS.md)**——那是本仓库维护的入口文件。
 
 ## 配套 skills(`.agents/skills/`)
 
@@ -85,7 +92,7 @@ cd single-package && pnpm install && pnpm run check --full   # monorepo 同理
 ## 对齐了哪些官方精华
 
 - **deepseek-harness 本体**:AGENTS.md 规范(English only、no comments、≤1000 行、registrations are effects、no `as unknown`、fail loud)、lefthook 三段式(pre-commit staged lint `typeAware:false` / pre-push typecheck)、jscpd duplication 门禁、`CLAUDE.md` symlink、本地快闸门 vs CI 穷尽门禁的分层证据哲学
-- **dsh-context**:host/client/shared 三分结构、tsdown client 产物协议(ModuleLoader banner + bundle 纯度门)、oxlint type-aware 规则集、tsc 全严格(`noUncheckedIndexedAccess` + `exactOptionalPropertyTypes`)、per-file 100% coverage、**check 盖章机制**(worktree tree-hash + TTL + 竞态保护)、i18n 四重测试(key/死 key/typo/占位符)、manifest lockstep 兼容测试、`engines.dsh` union floors、路由级鉴权 fail-closed(0.3 `WebRoute.auth`,0.2 兼容 fence)、release 走 `dsh-plugin-checker` action 真实安装验证
+- **dsh-context**:host/client/shared 三分结构、tsdown client 产物协议(ModuleLoader banner + bundle 纯度门)、oxlint type-aware 规则集、tsc 全严格(`noUncheckedIndexedAccess` + `exactOptionalPropertyTypes`)、per-file 100% coverage、**check 盖章机制**(worktree tree-hash + TTL + 竞态保护)、i18n 四重测试(key/死 key/typo/占位符)、manifest/compatibility lockstep 兼容测试、`compatibility.json` 闭合分线、路由级鉴权 fail-closed(0.3 `WebRoute.auth`,0.2 兼容 fence)、release 走 `dsh-plugin-checker` action 真实安装验证
 - **agentero-dsh-plugin**:monorepo 组合包形态、根包只带 patch + workspace 依赖、esbuild externals 纪律 + 产物哨兵(`__ModuleLoader__` 开头 + `node --check`)、全包原子 bump、tag↔版本一致性 CI 门禁
 - **dsh-guizang-design**:skill 容器样板(`ctx.skills.registerProvider` + `rank: 600` 让位用户自装)、locale `meta` 元信息
 - **dsh-media-desk**:路由级鉴权(`WebRoute.auth`;0.2.x `requestRejection` 兼容分支)、shape-guard 防御式编程、**dev-sandbox 隔离调试**(独立 `DSH_HOME` 不碰用户 profile)、prepack 发布构建门禁

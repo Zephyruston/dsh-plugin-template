@@ -71,7 +71,7 @@ pnpm run publint     # npm 发布视图闭包检查(需先 build)
 pnpm run check       # lint + typecheck + duplication + test 并发,提交前必须全绿
 ```
 
-`check` 绿跑会把 worktree tree-hash 盖进 `.tmp/check.stamp`(60 分钟 TTL):内容未变时跳过,`--full` 强制重跑。`tests/compat/manifest.spec.ts` 是发布 lockstep 门禁:`@deepseek-ai/*` 精确钉版、`engines.dsh` 版本线准入、peer/pin 一致、`files` 白名单覆盖全部 exports 目标。
+`check` 绿跑会把 worktree tree-hash 盖进 `.tmp/check.stamp`(60 分钟 TTL):内容未变时跳过,`--full` 强制重跑。`tests/compat/manifest.spec.ts` 是发布 lockstep 门禁:`@deepseek-ai/*` 精确钉版、`engines.dsh` 严格等于 `compatibility.json` 的闭合分线 union、peer/pin 一致、probes 准入/拒绝、每条支持线的源码标记、`files` 白名单覆盖全部 exports 目标。新增 dsh 版本线按 [UPGRADING.md](UPGRADING.md) 执行。
 
 测试策略:
 
@@ -101,7 +101,7 @@ tgz 是单包自包含的;monorepo 那个 `bundleDependencies` 闸门不适用(�
 
 ## 改名 checklist(把模板变成你的插件)
 
-优先用模板集合仓库根的 `node scripts/create-plugin.mjs <target> --template single --name <包名>`:下表由脚本一次完成。只有手动复制模板时才需要逐项替换,替换后跑一遍 `pnpm run check` 确认。
+若本仓库是通过模板集合的脚手架生成的,改名已经完成,跳过本节;只有手动复制模板时才需要按下表逐项替换,替换后跑一遍 `pnpm run check` 确认。
 
 | 旧值 | 出现位置 |
 |---|---|

@@ -2,7 +2,7 @@
 
 一个 DeepSeek Harness (dsh) 插件模板:pnpm monorepo 组合包(根 bundle + host 子包 + panel 子包),适合多插件组合发布或大型插件按功能拆分。
 
-> 本目录是模板仓库的一半:用模板集合仓库根的 `node scripts/create-plugin.mjs <target> --template mono` 抽成新插件仓库,完整流程见[根仓库 README](../README.md) 的「用模板起步一个新插件」;手动复制整个目录(含隐藏文件)时,改名方式见下文「改名」。直接在本目录里开发也可以(模板维护视角)。
+> 本目录是模板仓库的一半:用集合仓库根的脚手架生成新插件;生成后的仓库从 [CONTRIBUTING.md](CONTRIBUTING.md) 和 [UPGRADING.md](UPGRADING.md) 开始。直接在本目录里开发也可以(模板维护视角)。
 
 ## 这是什么
 
@@ -29,6 +29,10 @@ pnpm run web          # dsh web --no-open
 dsh plugin --profile web add dsh-plugin-template-monorepo              # npm
 dsh plugin --profile web add ./dsh-plugin-template-monorepo-0.1.1.tgz  # GitHub Release 的 tgz
 ```
+
+## 升级 dsh 版本线
+
+`compatibility.json` 是支持的 dsh 版本的唯一事实源:分线范围、精确钉版、peer 范围和源码标记都从它校验。新增或调整版本线按 [UPGRADING.md](UPGRADING.md) 执行,`pnpm run check` 的 manifest 闸门会拒绝开区间、钉版不符、peer 不一致或缺少源码标记的改动。
 
 ## 工程链(与单包模板的差异)
 
@@ -65,7 +69,7 @@ dsh plugin --profile web add ./dsh-plugin-template-monorepo-0.1.1.tgz  # GitHub 
 
 ## 改名
 
-把模板变成你的插件:优先用模板集合仓库根目录的 `node scripts/create-plugin.mjs <target> --template mono --name <包名>`,它会复制并一次改好根包、`cordis.patch.yml`、两个子包与脚本里的全部标识。手动复制时才需要逐项替换根 `package.json`、`cordis.patch.yml`、两个子包 `package.json`、`src/*/index.ts` 的 `PLUGIN_ID`/`PANEL_ID`、`GREETING_ROUTE`、`scripts/register.sh` 与 locale 元信息中的 `dsh-plugin-template` 等标识,然后 `pnpm run check` 确认。
+若本仓库是通过模板集合的脚手架生成的,改名已经完成,跳过本节。只有手动复制模板时才需要逐项替换根 `package.json`、`cordis.patch.yml`、两个子包 `package.json`、`src/*/index.ts` 的 `PLUGIN_ID`/`PANEL_ID`、`GREETING_ROUTE`、`scripts/register.sh` 与 locale 元信息中的 `dsh-plugin-template` 等标识,然后 `pnpm run check` 确认。
 
 ## License
 

@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { satisfies } from 'semver'
 
-const root = process.cwd()
+const root = fileURLToPath(new URL('..', import.meta.url))
 const clean = path => path.replace(/^\.\//, '')
+
+const compatibility = JSON.parse(readFileSync(join(root, 'compatibility.json'), 'utf8'))
+const union = compatibility.lines.map(line => line.range).join(' || ')
+const routeSource = readFileSync(join(root, 'packages', 'host', 'src', 'route.ts'), 'utf8')
 
 const manifests = new Map([
   ['.', JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))],
@@ -25,14 +30,49 @@ if (new Set(versions).size !== 1) {
 }
 
 const rootManifest = manifests.get('.')
-for (const [name, version] of Object.entries(rootManifest.devDependencies)) {
-  if (!name.startsWith('@deepseek-ai/')) continue
-  if (!/^\d/.test(version)) fail(`root devDependency ${name} must be an exact pin, got ${version}`)
+for (const [, manifest] of manifests) {
+  for (const [name, version] of Object.entries(manifest.devDependencies ?? {})) {
+    if (!name.startsWith('@deepseek-ai/')) continue
+    if (!/^\d/.test(version)) fail(`${name} must be an exact pin, got ${version}`)
+  }
 }
 
-for (const [name, pin] of Object.entries(rootManifest.peerDependencies ?? {})) {
-  if (!/^\d/.test(rootManifest.devDependencies[name] ?? '')) fail(`peer ${name} must be mirrored by an exact devDependency pin`)
-  else if (!satisfies(rootManifest.devDependencies[name], pin, { includePrerelease: true })) fail(`devDependency pin ${rootManifest.devDependencies[name]} does not satisfy peer range ${pin} of ${name}`)
+if (compatibility.schemaVersion !== 1) fail(`compatibility.json schemaVersion must be 1, got ${compatibility.schemaVersion}`)
+if (!compatibility.lines.some(line => line.id === compatibility.current)) fail(`compatibility.json current ${compatibility.current} must name a supported line`)
+if (rootManifest.engines?.dsh !== union) fail(`engines.dsh must equal ${union}, got ${rootManifest.engines?.dsh}`)
+
+for (const [name, range] of Object.entries(compatibility.pins)) {
+  const pin = rootManifest.devDependencies?.[name]
+  if (pin !== range) fail(`${name} must be pinned exactly at ${range}, got ${pin}`)
+}
+
+for (const [name, range] of Object.entries(compatibility.peers)) {
+  const owners = [...manifests.entries()].filter(([, manifest]) => manifest.peerDependencies?.[name] !== undefined)
+  if (owners.length === 0) fail(`no package declares the ${name} peer`)
+  for (const [packageName, manifest] of owners) {
+    if (manifest.peerDependencies[name] !== range) fail(`${packageName}: ${name} peer must equal ${range}, got ${manifest.peerDependencies[name]}`)
+  }
+}
+
+for (const version of compatibility.probes.admit) {
+  if (!satisfies(version, union)) fail(`${version} must satisfy ${union}`)
+}
+for (const version of compatibility.probes.refuse) {
+  if (satisfies(version, union)) fail(`${version} must not satisfy ${union}`)
+}
+
+for (const line of compatibility.lines) {
+  for (const marker of line.markers) {
+    if (!routeSource.includes(marker)) fail(`packages/host/src/route.ts must contain the ${line.id} marker ${JSON.stringify(marker)}`)
+  }
+}
+
+for (const [name, manifest] of manifests) {
+  for (const [peer, range] of Object.entries(manifest.peerDependencies ?? {})) {
+    const pin = rootManifest.devDependencies?.[peer]
+    if (!/^\d/.test(pin ?? '')) fail(`${name}: peer ${peer} must be mirrored by an exact root devDependency pin`)
+    else if (!satisfies(pin, range, { includePrerelease: true })) fail(`${name}: devDependency pin ${pin} does not satisfy peer range ${range} of ${peer}`)
+  }
 }
 
 const workspaceDeps = Object.entries(rootManifest.dependencies ?? {})
@@ -47,14 +87,6 @@ for (const name of bundled) {
 }
 
 assert.ok(rootManifest.engines?.dsh !== undefined)
-const range = rootManifest.engines.dsh
-for (const admitted of ['0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.4', '0.2.2-rc.5', '0.2.2', '0.2.3', '0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0']) {
-  if (!satisfies(admitted, range)) fail(`engines.dsh must admit ${admitted}`)
-}
-for (const refused of ['0.1.7', '0.2.0-rc.1', '0.2.1']) {
-  if (satisfies(refused, range)) fail(`engines.dsh must refuse ${refused}`)
-}
-
 const patch = clean(rootManifest.dsh?.bundle?.patch ?? '')
 if (patch === '') fail('the root manifest must declare dsh.bundle.patch')
 else if (!existsSync(join(root, patch))) fail(`dsh.bundle.patch target ${patch} does not exist`)

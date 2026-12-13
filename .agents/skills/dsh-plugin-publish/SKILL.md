@@ -25,7 +25,7 @@ description: 发布 dsh 插件:先确认分发渠道(npm registry / GitHub Relea
 
 ## 三条渠道共用的前置
 
-1. `pnpm run check` 全绿。`manifest` 闸门是 `engines.dsh` 与钉版的唯一本地拦截。
+1. `pnpm run check` 全绿。`manifest`/compat 闸门是 `engines.dsh`、钉版、peer 与分线源码标记的唯一本地拦截;契约读 `compatibility.json`。
 2. `pnpm pack --pack-destination dist` 后抽查 `tar -tzf dist/*.tgz`:必须含 `package/cordis.patch.yml`、运行入口、`locale/*.json`、icon、README。
 3. tag 与 `package.json` 版本一致(判据同 `scripts/check-release-version.mjs`)。
 4. 插件页资源齐:`icon`、`locale/<lang>.json` 的 `meta.title`/`meta.description`/`meta.detail`(细节见文末)。
@@ -87,11 +87,11 @@ gh release create v0.1.1 dist/dsh-plugin-template-0.1.1.tgz \
 
 ## 版本与兼容(三渠道共用)
 
-- `engines.dsh` 是安装与启动的唯一准入判据;一旦声明它,`peerDependencies` 里的 dsh 范围**完全被忽略**(peer 只服务 pnpm 与类型检查)。
-- dsh 用 semver 默认规则比较 `engines.dsh`(不带 `includePrerelease`):预发布只有在 range 里出现同 `major.minor.patch` 元组的预发布比较符时才匹配。所以 `>=0.2.2-rc.1` 既不匹配 `0.3.0-alpha.1`,也不匹配 `0.3.0-rc.1`;跨线必须写 union floors(`>=0.2.2-rc.1 || >=0.3.0-alpha.1`),`<0.3.0` 同样挡不住 0.3 线的预发布。换线时按根 `AGENTS.md` 的 lockstep 清单更新 peer 与 `engines.dsh`。
+- `compatibility.json` 是支持的 dsh 版本的唯一事实源;`engines.dsh` 必须严格等于它的分线 union,dsh peer 与 `@deepseek-ai/*` 精确钉版同步。安装与启动只看 `engines.dsh`;一旦声明它,`peerDependencies` 里的 dsh 范围**完全被忽略**(peer 只服务 pnpm 与类型检查)。
+- dsh 用 semver 默认规则比较 `engines.dsh`(不带 `includePrerelease`):预发布只有在 range 里出现同 `major.minor.patch` 元组的预发布比较符时才匹配。所以 `>=0.2.2-rc.1` 既不匹配 `0.3.0-alpha.1`,也不匹配 `0.3.0-rc.1`。跨线必须写**闭合分线**,例如 `>=0.2.2-rc.1 <0.3.0 || >=0.3.0-alpha.1 <0.4.0`;不要写开区间 `>=0.2.2-rc.1 || >=0.3.0-alpha.1`,semver 会把 `0.4.0`、`1.0.0` 也判为满足。
 - 空串、非法 range、`workspace:` 拒绝所有版本;非字符串视为 manifest 损坏。
 - 被拒的补救:`dsh plugin --profile <p> allow-version <pkg>@<ver> --dsh-version <exact> --accept-risk`,配套 `version-exemptions` / `revoke-version`;记录在 profile 的 `compatibility.json`,只对精确的包版本×宿主版本生效,升级不继承。自己维护的插件应改 range,而不是要豁免。
-- 换 dsh 版本线时按根 `AGENTS.md` 的 lockstep 清单改,`engines.dsh` 与 devDeps 精确钉版同步。
+- 换 dsh 版本线时看插件仓库的 `UPGRADING.md`:先改 `compatibility.json`,再改 `engines.dsh`、peer、devDeps 和 host route 的源码标记,最后跑 `pnpm run check --full` 并在每条线上 sandbox 验证。
 
 ## 发布后验收
 

@@ -2,6 +2,7 @@
 /** Scaffold a standalone plugin repository from one of the templates. */
 
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { basename, extname, join, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -47,6 +48,37 @@ function gitUserName() {
     return execFileSync('git', ['config', 'user.name'], { encoding: 'utf8' }).trim()
   } catch {
     return ''
+  }
+}
+
+function gitOutput(args, cwd) {
+  try {
+    return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+  } catch {
+    return null
+  }
+}
+
+function provenanceOf(templateKey, replacements) {
+  const status = gitOutput(['status', '--porcelain'], root)
+  const skillsHashes = {}
+  for (const skill of skills) {
+    const content = readFileSync(join(root, '.agents', 'skills', skill, 'SKILL.md'))
+    skillsHashes[skill] = createHash('sha256').update(content).digest('hex')
+  }
+  return {
+    schemaVersion: 1,
+    template: templateKey,
+    templateDir: templates[templateKey],
+    source: {
+      repository: gitOutput(['remote', 'get-url', 'origin'], root),
+      baseCommit: gitOutput(['rev-parse', 'HEAD'], root),
+      baseTag: gitOutput(['describe', '--tags', '--match', 'dsh-v*', '--abbrev=0'], root),
+      dirty: status === null ? null : status !== '',
+    },
+    generatedAt: new Date().toISOString(),
+    replacements: replacements.map(([from, to]) => ({ from, to })),
+    skills: skillsHashes,
   }
 }
 
@@ -148,6 +180,8 @@ function main() {
 
   const rewritten = rewriteTextFiles(target, replacements)
   rewriteManifest(join(target, 'package.json'), { author, repository })
+  const provenance = provenanceOf(templateKey, replacements)
+  writeFileSync(join(target, '.dsh-template.json'), `${JSON.stringify(provenance, null, 2)}\n`)
 
   execFileSync('git', ['init', '-q'], { cwd: target })
 
@@ -172,6 +206,7 @@ created ${target} from ${templates[templateKey]}
   tool      ${tool}
   author    ${author}
   repo      ${repository ?? '(repository fields removed)'}
+  template  ${templateKey} (${provenance.source.baseTag ?? provenance.source.baseCommit ?? 'unversioned'})
   rewrote   ${rewritten} files
 
 next:

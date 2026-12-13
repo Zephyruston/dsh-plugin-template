@@ -42,7 +42,7 @@ A DeepSeek Harness plugin template: host tool, HTTP route, and client panel in o
 
 ### Compatibility
 
-- The plugin must install and work on every supported `@deepseek-ai/dsh` release. `engines.dsh` carries the supported lines; when a new dsh line lands, extend peer ranges and `engines.dsh` as union floors (see dsh-plugin-publish skill).
+- The plugin must install and work on every supported `@deepseek-ai/dsh` release. `compatibility.json` is the source of truth for the supported lines; `engines.dsh`, dsh peer ranges and exact devDependency pins mirror it. Ranges are closed per line, never open-ended. Follow `UPGRADING.md` when a dsh line lands.
 - `@deepseek-ai/*` packages are pinned exactly in devDependencies (their npm `latest` dist-tag is a placeholder — never install it).
 
 ## Commands
@@ -52,7 +52,7 @@ A DeepSeek Harness plugin template: host tool, HTTP route, and client panel in o
 - `pnpm run publint` — validates the exact npm publication view (run after build; CI runs it).
 - `pnpm run watch` / `pnpm run web` / `pnpm run register` / `pnpm run sandbox` via `scripts/dev-sandbox.sh` — local dev loop against a dsh profile, or an isolated `DSH_HOME` sandbox that never touches `~/.dsh` (see CONTRIBUTING.md).
 - `pnpm run test` — vitest with per-file 100% coverage thresholds; uncovered locations print as `path:line:col`. Uncovered lines are usually dead code to delete, not missing tests to bolt on.
-- `tests/compat/manifest.spec.ts` — the publication lockstep: exact `@deepseek-ai/*` pins, `engines.dsh` line admission, peer/pin agreement, and files-whitelist coverage of every exports target. It goes red when a dsh line changes; fix via the union-floors rules in the dsh-plugin-publish skill.
+- `tests/compat/manifest.spec.ts` — the publication lockstep: exact `@deepseek-ai/*` pins, `engines.dsh` equality with the `compatibility.json` union, peer/pin agreement, probe admission/refusal, per-line source markers in `src/host/route.ts`, and files-whitelist coverage of every exports target. It goes red when a dsh line changes; fix via `UPGRADING.md`.
 
 ## Pre-commit checks
 
