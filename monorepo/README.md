@@ -9,13 +9,13 @@
 与模板集合里的单包模板功能等价,但按 agentero 的形态拆分:
 
 - **根包** `dsh-plugin-template-monorepo`:组合 bundle,只携带一份 `cordis.patch.yml` + `dependencies`(两个子包)。用户 `dsh plugin add` 根包,即同时装上全部子插件。
-- **`packages/host`**:Node 侧插件——`template_greet` tool、`/dsh-plugin-template/api/greeting` 路由(路由级鉴权 `auth: 'required'`,0.2.x 兼容 `connection.requestRejection` 分支、fail-closed)、`.volatile()` 配置。
+- **`packages/host`**:Node 侧插件——`template_greet` tool、`/dsh-plugin-template/api/greeting` 路由(路由级鉴权 `auth: 'required'`,未认证请求在 handler 之前被拒、fail-closed)、`.volatile()` 配置。
 - **`packages/panel`**:纯 client 插件——Node 半是空壳,浏览器半是 `main` 面板 + 侧栏入口,通过 esbuild 打成 `window.__ModuleLoader__.load` 协议的 CJS bundle。
 - 子包之间**不互相 import 运行时代码**,只通过 HTTP 契约协作——这是组合包形态的核心纪律。
 
 ## 安装
 
-支持 dsh 0.2.2 线与 0.3.0 线(alpha.1 起,含 rc.1、rc.2、rc.3、rc.4、rc.5 与终版);Node.js ≥ 24.9(dsh 0.3 自身要求 ^24.22.3 || ≥26.13.1)。
+支持 dsh 0.3.0 线与 0.4.0 线(0.3.0 从 alpha.1 起,含 rc.1–rc.5 与终版;0.4.0 从 alpha.1 起,含 alpha.1–alpha.3、rc.1 与终版);Node.js ≥ 24.9(dsh 0.4 自身要求 ^24.22.3 || ≥26.13.1)。
 
 ```sh
 pnpm install

@@ -36,7 +36,7 @@ dsh 处于 developer preview,迭代快且有 breaking changes。每当 deepseek-
    ```sh
    curl -s https://registry.npmjs.org/@deepseek-ai/dsh/<新版本> | jq '.dependencies | with_entries(select(.key | test("cordis|schemastery")))'
    ```
-   模板的 devDeps 钉到 dsh 该版本实际依赖的精确版。当前事实:0.2.2 线(rc.1–rc.5)→ cordis 4.1.0、schemastery 3.19.0;0.3.0 线 → cordis 4.2.1、schemastery 3.20.1(alpha.1 时为 4.2.0-alpha.4、3.20.0-alpha.4,rc.1 转正 4.2.0/3.20.0,rc.3 起 4.2.1/3.20.1)。两线同时支持时 devDeps 钉最新线(见第 2 步)。
+   模板的 devDeps 钉到 dsh 该版本实际依赖的精确版。当前事实:0.3.0 线 → cordis 4.2.1、schemastery 3.20.1(alpha.1 时为 4.2.0-alpha.4、3.20.0-alpha.4,rc.1 转正 4.2.0/3.20.0,rc.3 起 4.2.1/3.20.1);0.4.0 线 → cordis 4.3.0、schemastery 3.21.0(alpha.1–alpha.3、rc.1 均如此)。两线同时支持时 devDeps 钉最新线(见第 2 步)。
 3. **变更内容**:`cd reference/deepseek-harness && git pull && pnpm install` 后看 git log 与 docs;插件相关重点:
    - `docs/user/develop/`(插件 API:生命周期、config、发布清单)
    - `docs/cookbook/`(tool、settings card 等)
@@ -64,10 +64,10 @@ dsh 处于 developer preview,迭代快且有 breaking changes。每当 deepseek-
 
 ### 第 2 步:版本策略(闭合分线)
 
-- semver 范围不跨 prerelease 元组:`">=0.2.2-rc.1"` 匹配不到 `0.2.3-rc.1`,也匹配不到 `0.3.0-alpha.1`。**新线落地时**,在 `compatibility.json` 增加一条闭合 `range`,再把所有 `range` 用 ` || ` 连接,例如 `">=0.2.2-rc.1 <0.3.0 || >=0.3.0-alpha.1 <0.4.0"`。不要写开区间 `">=0.2.2-rc.1 || >=0.3.0-alpha.1"`:semver 会 admit `0.4.0`、`1.0.0`,等于静默支持未测试的线。stable 线终版(`0.2.2`、`0.3.0`)必须落在 range 内。
-- `engines.dsh` 必须严格等于 `compatibility.json` 的 union;dsh peer 与 `pins` 同步。cordis/schemastery peer 写成 `~4.1.0 || ~4.2.0-alpha.4`(`~4.2.0-alpha.4` 已覆盖转正后的 4.2.x 补丁版,如 `4.2.1`)。
+- semver 范围不跨 prerelease 元组:`">=0.3.0-rc.1"` 匹配不到 `0.4.0-alpha.1`,也匹配不到 `0.4.0-rc.1`。**新线落地时**,在 `compatibility.json` 增加一条闭合 `range`,再把所有 `range` 用 ` || ` 连接,例如 `">=0.3.0-alpha.1 <0.4.0 || >=0.4.0-alpha.1 <0.5.0"`。不要写开区间 `">=0.3.0-alpha.1 || >=0.4.0-alpha.1"`:semver 会 admit `0.5.0`、`1.0.0`,等于静默支持未测试的线。stable 线终版(`0.3.0`、`0.4.0`)必须落在 range 内。
+- `engines.dsh` 必须严格等于 `compatibility.json` 的 union;dsh peer 与 `pins` 同步。cordis/schemastery peer 写成 `~4.2.0 || ~4.3.0`(`~4.2.0` 覆盖 0.3 线的 4.2.x 补丁版,`~4.3.0` 覆盖 0.4 线)。
 - 支持窗口:dev preview 期默认支持**最新线 + 前一条线**;窗口外的线进入 `probes.refuse`,闭合上界让新线在显式添加前被拒绝。
-- devDeps 精确 pin(不带 `^`/`~`)到**最新支持线**的版本,保证 `check --full`/构建真的按新线类型编译;更早的线靠 `lines[].range` 继续准入,行为差异在 host route 用可选分支兜住(0.2 connection fence + 0.3 `auth`)。
+- devDeps 精确 pin(不带 `^`/`~`)到**最新支持线**的版本,保证 `check --full`/构建真的按新线类型编译;更早的线靠 `lines[].range` 继续准入,行为差异在 host route 用可选分支兜住(本轮窗口 0.3/0.4 无分支,统一 `auth: 'required'`;0.2 的 connection fence 已随窗口移出删除)。
 
 ### 第 3 步:验证(缺一不可)
 

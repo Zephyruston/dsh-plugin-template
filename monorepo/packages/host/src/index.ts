@@ -36,5 +36,5 @@ export function apply(ctx: Context, config: Config): void {
       ),
     'template-host: greet tool',
   )
-  ctx.effect(() => ctx.webServer.register(createGreetingRoute(ctx, style)), 'template-host: greeting route')
+  ctx.effect(() => ctx.webServer.register(createGreetingRoute(style)), 'template-host: greeting route')
 }

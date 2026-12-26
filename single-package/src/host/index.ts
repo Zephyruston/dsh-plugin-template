@@ -36,5 +36,5 @@ export function apply(ctx: Context, config: Config): void {
       ),
     'dsh-plugin-template: greet tool',
   )
-  ctx.effect(() => ctx.webServer.register(createGreetingRoute(ctx, style)), 'dsh-plugin-template: greeting route')
+  ctx.effect(() => ctx.webServer.register(createGreetingRoute(style)), 'dsh-plugin-template: greeting route')
 }

@@ -151,7 +151,7 @@ for (const entry of readdirSync(scanRoot, { withFileTypes: true })) {
     if (lines.has('0.2') && !fence) {
       markers = 'no-fence'
       add('no-fence', true)
-    } else if (lines.has('0.3') && !auth) {
+    } else if ((lines.has('0.3') || lines.has('0.4')) && !auth) {
       markers = 'no-auth'
       add('no-explicit-auth')
     } else {

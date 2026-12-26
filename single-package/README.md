@@ -9,7 +9,7 @@
 这是一个**可直接安装运行**的模板插件——装进 dsh 后你会得到:
 
 - **model tool** `template_greet`:模型可调用的示例工具(`ctx.tools.register` + `defineTool`,参数校验、输出渲染齐全)
-- **HTTP 路由** `/dsh-plugin-template/api/greeting`:路由级鉴权(`WebRoute.auth: 'required'`;0.2.x 走 `connection.requestRejection` 兼容分支,fail-closed 403)的 JSON 接口
+- **HTTP 路由** `/dsh-plugin-template/api/greeting`:路由级鉴权(`WebRoute.auth: 'required'`,未认证请求在 handler 之前被拒,fail-closed)的 JSON 接口
 - **浏览器面板**:挂载在 `main` slot 的 React 面板,fetch 上面的路由;侧栏入口挂 `sidebar.panellist`
 - **配置 schema**:`greeting` / `uppercase` 常规字段 + `suffix` `.volatile()` 字段(设置页保存即生效,不重挂插件)
 - **i18n**:zh/en 双语词典 + key 集一致性测试
@@ -19,7 +19,7 @@
 
 ## 安装
 
-支持 dsh 0.2.2 线与 0.3.0 线(alpha.1 起,含 rc.1、rc.2、rc.3、rc.4、rc.5 与终版);Node.js ≥ 24.9(dsh 0.3 自身要求 ^24.22.3 || ≥26.13.1)。
+支持 dsh 0.3.0 线与 0.4.0 线(0.3.0 从 alpha.1 起,含 rc.1–rc.5 与终版;0.4.0 从 alpha.1 起,含 alpha.1–alpha.3、rc.1 与终版);Node.js ≥ 24.9(dsh 0.4 自身要求 ^24.22.3 || ≥26.13.1)。
 
 本地开发安装:
 

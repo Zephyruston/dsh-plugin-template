@@ -72,7 +72,7 @@ test('registers the greet tool and the greeting route', async () => {
   assert.equal(tools.registered.length, 1)
   assert.equal(tools.registered[0]?.name, 'template_greet')
   assert.equal(route.path, GREETING_ROUTE)
-  // dsh 0.3 authorizes before dispatch; the route must not be reachable anonymously.
+  // dsh 0.3+ authorizes before dispatch; the route must not be reachable anonymously.
   assert.equal(route.auth, 'required')
 })
 
@@ -87,8 +87,7 @@ test('the tool renders the configured greeting through the model-facing output',
 })
 
 test('the route answers an authorized request with the greeting', async () => {
-  const { ctx, route, config } = await boot({ greeting: 'Hi', suffix: 'welcome aboard' })
-  ctx.provide('connection', { requestRejection: () => undefined })
+  const { route, config } = await boot({ greeting: 'Hi', suffix: 'welcome aboard' })
   const answer = respond(route.handler, `${GREETING_ROUTE}?name=Ada`)
   assert.equal(answer.status, 200)
   assert.deepEqual(JSON.parse(answer.body), { text: 'Hi, Ada! welcome aboard' })
@@ -96,26 +95,17 @@ test('the route answers an authorized request with the greeting', async () => {
 })
 
 test('the route greets a generic subject when the request carries no URL or query', async () => {
-  const { ctx, route } = await boot({ greeting: 'Hi' })
-  ctx.provide('connection', { requestRejection: () => undefined })
+  const { route } = await boot({ greeting: 'Hi' })
   const answer = respond(route.handler)
   assert.equal(answer.status, 200)
   assert.deepEqual(JSON.parse(answer.body), { text: 'Hi, world!' })
 })
 
-test('the handler runs on dsh 0.3, where the WebServer already admitted the request', async () => {
+test('the handler runs on dsh 0.3+, where the WebServer already admitted the request', async () => {
   const { route } = await boot()
   const answer = respond(route.handler, `${GREETING_ROUTE}?name=Ada`)
   assert.equal(answer.status, 200)
   assert.deepEqual(JSON.parse(answer.body), { text: 'Hello, Ada!' })
-})
-
-test('the route still honors the dsh 0.2 connection service rejection', async () => {
-  const { ctx, route } = await boot()
-  ctx.provide('connection', { requestRejection: () => ({ error: 'denied' }) })
-  const answer = respond(route.handler, `${GREETING_ROUTE}?name=Ada`)
-  assert.equal(answer.status, 403)
-  assert.deepEqual(JSON.parse(answer.body), { error: 'denied' })
 })
 
 test('disposing the plugin fiber removes the tool and the route', async () => {
