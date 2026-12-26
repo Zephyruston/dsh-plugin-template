@@ -15,8 +15,8 @@
   "current": "0.3",
   "pins": {
     "@deepseek-ai/cordis": "4.2.1",
-    "@deepseek-ai/dsh-host-webserver": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-tools": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-host-webserver": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.5",
     "@deepseek-ai/schemastery": "3.20.1"
   },
   "peers": {
@@ -24,7 +24,7 @@
     "@deepseek-ai/dsh-tools": ">=0.2.2-rc.1 <0.3.0 || >=0.3.0-alpha.1 <0.4.0"
   },
   "probes": {
-    "admit": ["0.2.2-rc.1", "0.2.2", "0.2.3", "0.3.0-alpha.1", "0.3.0-rc.1", "0.3.0-rc.2", "0.3.0-rc.3", "0.3.0-rc.4", "0.3.0"],
+    "admit": ["0.2.2-rc.1", "0.2.2", "0.2.3", "0.3.0-alpha.1", "0.3.0-rc.1", "0.3.0-rc.2", "0.3.0-rc.3", "0.3.0-rc.4", "0.3.0-rc.5", "0.3.0"],
     "refuse": ["0.1.7", "0.2.0-rc.1", "0.2.1", "0.2.3-rc.1", "0.3.0-alpha.0", "0.4.0-alpha.1", "0.4.0", "1.0.0"]
   }
 }
