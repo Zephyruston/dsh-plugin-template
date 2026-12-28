@@ -213,7 +213,8 @@ next:
   cd ${target}
   git add -A && git commit -m "chore: bootstrap from the plugin template"
   pnpm run check --full
-  pnpm run register        # or: pnpm run sandbox
+  pnpm run register web     # web profile; or: pnpm run sandbox
+  pnpm run register desktop # Desktop managed profile (quit Desktop first)
 
 The example greeting feature, its tests and the locale copy still describe the
 template; replace them with your own before publishing.`)

@@ -27,7 +27,7 @@ description: dsh 插件的代码质量闸门:提交前跑 check(lint/typecheck/d
 - specs 直接 import `src/`,不 import `lib/`,无需先 build。
 - host 侧:起真 cordis `Context` + `ctx.provide` fake service,把插件当真插件启动,断言注册内容与 `fiber.dispose()` 后的逆序清理(范例 `tests/host/index.spec.ts`)。
 - client 侧:jsdom + 自建 mount/click/typeText kit(范例 `tests/client/harness.ts`)。
-- 纯逻辑抽到 `shared/` 或独立模块再测;不 mock 被测对象本身。与外部服务联调前用 `scripts/dev-sandbox.sh`(隔离 `DSH_HOME` 的沙盒,不碰 `~/.dsh`)。
+- 纯逻辑抽到 `shared/` 或独立模块再测;不 mock 被测对象本身。与外部服务联调前用 `scripts/dev-sandbox.sh`(隔离 `DSH_HOME` 的沙盒,不碰 `~/.dsh`)。桌面端没有隔离沙盒:先 `pnpm build`,完全退出 Desktop 后用 `pnpm run register desktop` 或 Desktop 插件页安装验证。
 
 ## 编码铁律(写码时即遵守,不靠闸门兜底)
 

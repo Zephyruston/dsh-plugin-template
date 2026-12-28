@@ -21,7 +21,7 @@
 
    脚本负责复制模板与 `.agents/`、改写包名/tool 名/路由/CSS 前缀/作者/仓库字段、写入 `.dsh-template.json` 来源记录、`git init`、`pnpm install`、`pnpm run build`。`--repo` 只在用户给了 GitHub 仓库时传;作者默认取 `git config user.name`,取不到时脚本会报错,此时补 `--author`。目标目录非空、包名不合法时按脚本提示修正,不要绕过。
 3. 没有 pnpm 或网络不可用时加 `--no-install`,然后告诉用户自己在生成目录里跑 `pnpm install && pnpm run build`。
-4. 装好依赖后,在生成仓库跑 `pnpm run check --full` 确认基线全绿(用了 `--no-install` 就等用户装完再跑),再向用户汇报:插件名、落点、下一步(`pnpm run register` 或 `pnpm run sandbox`),以及仍需替换的示例内容(tool/route/panel、README 与 `locale/*.json` 的文案)。
+4. 装好依赖后,在生成仓库跑 `pnpm run check --full` 确认基线全绿(用了 `--no-install` 就等用户装完再跑),再向用户汇报:插件名、落点、下一步(`pnpm run register web` 或 `pnpm run sandbox`;桌面端用 `pnpm run register desktop` 或 Desktop 插件页),以及仍需替换的示例内容(tool/route/panel、README 与 `locale/*.json` 的文案)。
 
 参数细节见 `node scripts/create-plugin.mjs --help`;它改写的标识清单与两模板 `CONTRIBUTING.md` 的改名说明一致。
 
@@ -59,7 +59,7 @@ dsh 处于 developer preview,迭代快且有 breaking changes。每当 deepseek-
 | client 产物协议(`__ModuleLoader__` banner、purity gate、platform modules externals) | `tsdown.config.ts` + `scripts/check-artifacts.mjs`(banner 前缀 + `node --check` 哨兵) | `scripts/build-client.mjs` + `scripts/build-all.mjs` 哨兵字符串 |
 | Node 类型指令、patch、locale 等约定 | 各模板 `AGENTS.md` | 同左 |
 | skill 里的闭合分线示例与流程描述 | `.agents/skills/dsh-plugin-publish`、`dsh-plugin-quality` | 同左(仓库根共享一份) |
-| 两模板公共工程件与契约同构 | 根 `scripts/check-template-parity.mjs` | 同左 |
+| 两模板公共工程件与契约同构 | 根 `scripts/check-template-parity.mjs`(含 `scripts/register.sh`) | 同左 |
 | 生成仓库模板漂移检查 | `scripts/template-check.mjs` + `pnpm run template:check` | 同左 |
 
 ### 第 2 步:版本策略(闭合分线)

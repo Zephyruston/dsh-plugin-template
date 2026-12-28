@@ -23,6 +23,8 @@ description: 发布 dsh 插件:先确认分发渠道(npm registry / GitHub Relea
 
 `add` 还接受本地目录(`.`、`file:`、`link:`)——装的是当前 checkout,不跑构建,先 `pnpm build`。git 源与 tgz 的版本兼容检查都在**安装之后**,失败回滚 profile 与 lockfile。
 
+同一个包两端通用:`dsh web` 用 `--profile web`;DeepSeek Harness Desktop 用 Desktop 独占管理的 `desktop` profile——用户需先打开过一次 Desktop 并完全退出,用 Desktop 菜单 **Manage dsh Command…** 安装的 `dsh` 执行 `dsh plugin --profile desktop add ...`(npm 版 `dsh` 会拒绝),或在 Desktop 的 **Plugins → Add plugin** 添加包名/tgz/绝对路径。给用户的安装说明按端区分,Desktop 没有隔离 sandbox 验收环境,需在真实 Desktop 退出/重开验证。
+
 ## 三条渠道共用的前置
 
 1. `pnpm run check` 全绿。`manifest`/compat 闸门是 `engines.dsh`、钉版、peer 与分线源码标记的唯一本地拦截;契约读 `compatibility.json`。

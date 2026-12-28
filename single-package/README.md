@@ -21,13 +21,23 @@
 
 支持 dsh 0.3.0 线与 0.4.0 线(0.3.0 从 alpha.1 起,含 rc.1–rc.5 与终版;0.4.0 从 alpha.1 起,含 alpha.1–alpha.3、rc.1 与终版);Node.js ≥ 24.9(dsh 0.4 自身要求 ^24.22.3 || ≥26.13.1)。
 
-本地开发安装:
+本地开发安装(web):
 
 ```sh
 pnpm install
-pnpm run register     # dsh plugin --profile web add .
-pnpm run web          # dsh web --no-open
+pnpm run register web     # dsh plugin --profile web add .
+pnpm run web              # dsh web --no-open
 ```
+
+桌面端(同一份产物,无需单独构建;先打开过一次 DeepSeek Harness Desktop 并完全退出):
+
+```sh
+pnpm build
+pnpm run register desktop   # 用 Desktop 自带的 dsh 命令装进 desktop profile
+# 然后重新打开 DeepSeek Harness Desktop
+```
+
+`register desktop` 要求 `dsh` 是 Desktop 安装的命令(菜单 **Manage dsh Command…**;Linux AppImage 即首次提示的 **将 dsh 命令添加到终端**,默认落到 `~/.local/bin/dsh`,脚本会优先使用它,也可用 `DSH_DESKTOP_BIN` 指定);npm 安装的 `dsh` 会拒绝操作 `desktop` profile。不用 CLI 时,可在 Desktop 的 **Plugins → Add plugin** 填仓库绝对路径或打包后的 tgz(先 `pnpm build`)。
 
 发布后,用户二选一:
 
@@ -35,6 +45,8 @@ pnpm run web          # dsh web --no-open
 dsh plugin --profile web add dsh-plugin-template                 # npm
 dsh plugin --profile web add ./dsh-plugin-template-0.1.1.tgz     # GitHub Release 的 tgz
 ```
+
+桌面端用户把 `--profile web` 换成 `--profile desktop`(使用 Desktop 自带的 `dsh` 命令,先完全退出 Desktop),或在 Desktop 插件页添加同名包/tgz。
 
 ## 升级 dsh 版本线
 

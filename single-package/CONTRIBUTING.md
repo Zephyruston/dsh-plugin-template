@@ -11,6 +11,7 @@
   corepack prepare pnpm@12.18.0 --activate
   ```
 - dsh CLI(`npm i -g @deepseek-ai/dsh` 或随用 `npx`),一个能启动的 `dsh web`
+- 可选:DeepSeek Harness Desktop(验证桌面端时需要;并用菜单 **Manage dsh Command…** 安装它的 `dsh` 命令)
 
 ## 插件在仓库里的形态
 
@@ -37,11 +38,31 @@
 ## 装进本地 profile(首次一次)
 
 ```sh
-pnpm run register    # 即: dsh plugin --profile web remove ... ; dsh plugin --profile web add .
-pnpm run web         # 打开终端打印的带 token URL
+pnpm run register web  # 即: dsh plugin --profile web remove ... ; dsh plugin --profile web add .
+pnpm run web           # 打开终端打印的带 token URL
 ```
 
 卸载:`dsh plugin --profile web remove dsh-plugin-template`。
+
+## 桌面端(DeepSeek Harness Desktop)
+
+插件本体两端通用:Desktop 是 Electron 壳,加载的是同一套 Web 应用与 client 插件,清单里仍声明 `dsh.client.platform: "web"`,不需要单独的 desktop 构建。
+
+前置:
+
+- 已安装并至少打开过一次 DeepSeek Harness Desktop(初始化 `$DSH_HOME/profiles/desktop`)
+- 完全退出 Desktop(⌘Q / Exit),安装期间不要运行
+- `dsh` 命令来自 Desktop 菜单 **Manage dsh Command… → Install**(Linux AppImage 首次打开会提示 **将 dsh 命令添加到终端**,装到 `~/.local/bin/dsh`;若 PATH 中还有 npm 安装的 `dsh`,脚本会优先选 `~/.local/bin/dsh`,也可用 `DSH_DESKTOP_BIN` 指定);npm 安装的 `dsh` 会拒绝 `--profile desktop`
+
+```sh
+pnpm build
+pnpm run register desktop     # dsh plugin --profile desktop remove ... ; add .
+# 重新打开 DeepSeek Harness Desktop
+```
+
+卸载:`dsh plugin --profile desktop remove dsh-plugin-template`(Desktop 退出后),或在 Desktop 的插件页移除。
+
+不用 CLI 也可以:在 Desktop 的 **Plugins → Add plugin** 填仓库绝对路径(先 `pnpm build`)或打包后的 tgz 绝对路径。改了代码需要重新 `pnpm build`,再重新打开 Desktop(或重启 App 与 Host)加载新产物。desktop profile 由 Desktop 独占管理,没有隔离 sandbox;`pnpm run sandbox`、`pnpm run register web`、`pnpm run web` 与下方的 `dev.patch.yml` 都只用于 web。
 
 ## 免构建冒烟(dev.patch.yml)
 
@@ -80,7 +101,7 @@ pnpm run template:check -- --template <模板仓库路径>  # 只读报告模板
 - host:起真 cordis `Context` + `ctx.provide` fake service,把插件当真插件启动,断言注册与 `fiber.dispose()` 清理
 - client:jsdom + 自建 mount/click/typeText kit(`tests/client/harness.ts`),i18n 做四重断言(key 一致 / 无死 key / 无 typo / 占位符一致)
 
-本地调试默认走 sandbox:`bash scripts/dev-sandbox.sh`(或 `pnpm run sandbox`)在隔离 `DSH_HOME`(`.tmp/dsh-home`)里装插件并启动,永不触碰 `~/.dsh`;仅当要把插件装进日常使用的 dsh web 验收时,才用 `pnpm run register` + `pnpm run web`。
+本地调试默认走 sandbox:`bash scripts/dev-sandbox.sh`(或 `pnpm run sandbox`)在隔离 `DSH_HOME`(`.tmp/dsh-home`)里装插件并启动,永不触碰 `~/.dsh`;仅当要把插件装进日常使用的 dsh web 验收时,才用 `pnpm run register web` + `pnpm run web`。桌面端用 `pnpm run register desktop` 或 Desktop 插件页,直接写入真实的 `desktop` profile(先退出 Desktop),没有隔离沙盒。
 
 ## 提交规范
 
@@ -106,7 +127,7 @@ tgz 是单包自包含的;monorepo 那个 `bundleDependencies` 闸门不适用(�
 
 | 旧值 | 出现位置 |
 |---|---|
-| `dsh-plugin-template` | package.json `name`、`cordis.patch.yml`、`src/shared/greeting.ts` 的 `PLUGIN_ID`、`scripts/register.sh`、`scripts/publish.sh`、CI、locale 元信息 |
+| `dsh-plugin-template` | package.json `name`、`cordis.patch.yml`、`src/shared/greeting.ts` 的 `PLUGIN_ID`、`scripts/dev-sandbox.sh`、`scripts/publish.sh`、CI、locale 元信息 |
 | `template_greet` | tool 名(`src/host/index.ts`) |
 | `/dsh-plugin-template/api/greeting` | `GREETING_ROUTE`(host 与 client 两侧) |
 | `styles.ts` 里的 `dsh-plugin-template-panel` / `STYLE_ID` | CSS 类前缀与 style 注入 id |

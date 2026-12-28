@@ -37,7 +37,7 @@ node scripts/create-plugin.mjs ~/dsh-workspace/dsh-plugins/my-plugin \
 
 cd ~/dsh-workspace/dsh-plugins/my-plugin
 pnpm run check --full
-pnpm run register        # 或 pnpm run sandbox
+pnpm run register web     # 或 pnpm run sandbox
 ```
 
 `--template mono` 换成组合包形态。脚本会复制模板与 `.agents/` 里的三个 skill,改写包名(mono 同时派生 `<name>-host` / `<name>-panel`)、tool 名、路由、CSS 前缀、作者与仓库字段,写入 `.dsh-template.json` 来源记录(模板 commit/tag、改名表、skill 哈希),然后 `git init` + 装依赖 + 构建。`--repo` 省略时移除 `repository`/`homepage`/`bugs`;`--tool` 默认 `<name>_greet`;`--author` 默认取 `git config user.name`;`--no-install` 跳过安装与构建。生成仓库的 `UPGRADING.md` 是新增 dsh 版本线的入口。
@@ -55,9 +55,19 @@ pnpm run register        # 或 pnpm run sandbox
 
 ```sh
 pnpm run check      # 提交门槛:lint + typecheck + duplication + manifest + test 全绿
-pnpm run register   # 首次一次:装进本地 dsh web profile(dsh plugin add .)
-pnpm run web        # 启动 dsh web,改码后重启即可看到效果
+pnpm run register web    # 首次一次:装进本地 dsh web profile(dsh plugin add .)
+pnpm run web             # 启动 dsh web,改码后重启即可看到效果
+pnpm run register desktop  # 桌面端:装进 DeepSeek Harness Desktop 的 desktop profile(先完全退出 Desktop)
 ```
+
+## 运行端(web / desktop)
+
+两套模板产出的插件同时适用于 `dsh web` 与 DeepSeek Harness Desktop:Desktop 是 Electron 壳,内部运行同一套 Web 应用与 client 插件(`dsh.client.platform: "web"`),同一份构建产物两端通用,不需要单独的 desktop 构建。
+
+- `pnpm run register web` / `sandbox` / `web` 只面向 web profile。
+- `pnpm run register desktop` 面向 Desktop 独占管理的 `$DSH_HOME/profiles/desktop`:要求已打开过一次 Desktop 并完全退出,且 `dsh` 是 Desktop 安装的命令(菜单 **Manage dsh Command…**;Linux AppImage 首次提示的 **将 dsh 命令添加到终端**,默认装到 `~/.local/bin/dsh`,脚本优先用它并支持 `DSH_DESKTOP_BIN` 覆盖);npm 版 `dsh` 会直接拒绝操作 `desktop` profile。
+- 不用 CLI 也可在 Desktop 的 **Plugins → Add plugin** 填仓库绝对路径(先 `pnpm build`)或 tgz 安装。
+- 桌面端 profile 由 Desktop 独占管理,模板不提供隔离 sandbox;改了代码需重新 `pnpm build` 并重新打开 Desktop。
 
 ## 维护本仓库(模板本身)
 

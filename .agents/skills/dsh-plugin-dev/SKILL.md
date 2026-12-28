@@ -70,6 +70,7 @@ description: 开发 DeepSeek Harness (dsh) 插件:插件类型决策(服务模�
 - **client 半**(浏览器,`src/client/index.ts`):导出 `inject` + `apply(ctx)`。构建产物 `lib/client.js` 必须以 `window.__ModuleLoader__.load({ id, factory: (require) => {` 开头——`pnpm build` 后抽查文件头。
 - client 侧**不要 import 宿主包的值**(react 除外,构建时 external);service 用 duck-type face(本地 interface + `ctx.get() as Face`),跨插件协作走 cordis service,不走跨包 import。
 - package.json 关键声明:`dsh.bundle.patch` 指向 `cordis.patch.yml`;带界面的包加 `dsh.client.platform: "web"`;`exports` 必须含 `.` 与 `./client`;`files` 只带构建产物、patch、locale、icon。
+- 同一份插件在 `dsh web` 与 DeepSeek Harness Desktop 两端通用:Desktop 是 Electron 壳,加载同一套 Web 应用与 client bundle,`platform: "web"` 不需要 desktop 变体;差异只在安装/调试入口(Desktop 独占管理 `$DSH_HOME/profiles/desktop`)。
 
 ## 面板 UI 实现层(先问 modern-web-guidance 再动手)
 
@@ -106,7 +107,9 @@ DSH_HOME="$PWD/.tmp/dsh-home" dsh web --patch ./dev.patch.yml --no-open --port 0
       name: /绝对路径/到/仓库根/src/host/index.ts
 ```
 
-**例外**:仅当用户明确要求"装进我的 dsh web"时,才用 `pnpm run register`(写真实 `~/.dsh/profiles/web/`)+ `pnpm run web`——这两条会把开发中的插件加载进用户日常使用的 web,不得默认走。
+**例外**:仅当用户明确要求"装进我的 dsh web"时,才用 `pnpm run register web`(写真实 `~/.dsh/profiles/web/`)+ `pnpm run web`——这两条会把开发中的插件加载进用户日常使用的 web,不得默认走。
+
+**桌面端验证**:插件已 `pnpm build` 后,先打开过一次 DeepSeek Harness Desktop 并完全退出,再跑 `pnpm run register desktop`(要求 `dsh` 是 Desktop 安装的命令;Linux AppImage 即首次提示的 **Add dsh command to terminal**,默认在 `~/.local/bin/dsh`,脚本优先选它并支持 `DSH_DESKTOP_BIN` 覆盖;npm 版 `dsh` 会拒绝 `--profile desktop`),然后重新打开 Desktop。不用 CLI 也可在 Desktop 的 **Plugins → Add plugin** 填仓库绝对路径或 tgz。桌面端直接写真实 `desktop` profile,没有隔离 sandbox,也没有 `dev.patch.yml` 入口;改了代码需重新 build 并重新打开 Desktop。仅当用户明确要求装进其 Desktop 时才执行 `register desktop`。
 
 ## 硬边界
 
