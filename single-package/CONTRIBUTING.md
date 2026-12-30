@@ -8,7 +8,7 @@
 - pnpm(corepack 激活):
   ```sh
   corepack enable
-  corepack prepare pnpm@12.18.0 --activate
+  corepack prepare pnpm@12.31.0 --activate
   ```
 - dsh CLI(`npm i -g @deepseek-ai/dsh` 或随用 `npx`),一个能启动的 `dsh web`
 - 可选:DeepSeek Harness Desktop(验证桌面端时需要;并用菜单 **Manage dsh Command…** 安装它的 `dsh` 命令)
@@ -42,7 +42,7 @@ pnpm run register web  # 即: dsh plugin --profile web remove ... ; dsh plugin -
 pnpm run web           # 打开终端打印的带 token URL
 ```
 
-卸载:`dsh plugin --profile web remove dsh-plugin-template`。
+卸载:`pnpm run unregister web`。它通过 `dsh plugin --profile web remove` 移除依赖与 bundle 选择,并继续清理 node_modules/lockfile 残留、profile 与 home `cordis.patch.yml` 里该插件的配置覆盖、版本豁免和 `allowBuilds` 条目;可重复执行,清理不完整时以非零退出。
 
 ## 桌面端(DeepSeek Harness Desktop)
 
@@ -60,7 +60,7 @@ pnpm run register desktop     # dsh plugin --profile desktop remove ... ; add .
 # 重新打开 DeepSeek Harness Desktop
 ```
 
-卸载:`dsh plugin --profile desktop remove dsh-plugin-template`(Desktop 退出后),或在 Desktop 的插件页移除。
+卸载:`pnpm run unregister desktop`(Desktop 完全退出后;清理内容同 `unregister web`),或在 Desktop 的插件页移除。
 
 不用 CLI 也可以:在 Desktop 的 **Plugins → Add plugin** 填仓库绝对路径(先 `pnpm build`)或打包后的 tgz 绝对路径。改了代码需要重新 `pnpm build`,再重新打开 Desktop(或重启 App 与 Host)加载新产物。desktop profile 由 Desktop 独占管理,没有隔离 sandbox;`pnpm run sandbox`、`pnpm run register web`、`pnpm run web` 与下方的 `dev.patch.yml` 都只用于 web。
 

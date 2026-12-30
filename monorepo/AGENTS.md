@@ -57,6 +57,7 @@ A DeepSeek Harness plugin template as a pnpm monorepo: one root bundle composes 
 - `pnpm run template:check` — read-only drift report against a template checkout: `UPGRADING.md`, skills, newer `compatibility.json` lines, and local engines/pins/peers/source markers. Pass `--template <path>` or set `DSH_TEMPLATE_HOME`; it never writes.
 - `pnpm run bump <version>` — atomic version bump across the root and every sub-package; versions always move together.
 - `pnpm run register web` / `pnpm run register desktop` / `scripts/dev-sandbox.sh` / `pnpm run release` — install into a local web profile / DeepSeek Harness Desktop's managed `desktop` profile (app fully quit, Desktop-installed `dsh` command, no sandbox) / an isolated `DSH_HOME` sandbox that never touches `~/.dsh` / build and publish all packages (`pnpm -r publish` orders sub-packages before the root).
+- `pnpm run unregister web` / `pnpm run unregister desktop` — remove this bundle (and any directly installed sub-packages) from the profile through `dsh plugin remove`, then clean residual state: dependency fields, `dsh.profile.bundles`, `node_modules`, `pnpm-lock.yaml`, plugin overrides in the profile and home `cordis.patch.yml`, `compatibility.json` exemptions, and `pnpm-workspace.yaml` `allowBuilds` entries. It is idempotent and exits nonzero when any residue remains.
 
 ## Pre-commit checks
 

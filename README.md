@@ -1,112 +1,148 @@
 # dsh-plugin-template
 
-DeepSeek Harness (dsh) 插件开发模板。质量标准对齐 dsh 官方插件(dsh-context 等),内含三个配套 agent skill。
+[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (dsh) 插件开发模板集合:两套完整可运行的插件模板、一个脚手架脚本,以及三个随模板分发的 agent skill。
 
-## 选一个形态
+## 模板一览
 
-| 目录 | 形态 | 适合 |
-|---|---|---|
-| [`single-package/`](single-package/) | 单包全形态:host tool + HTTP 路由 + 浏览器面板在一个包里(tsdown + vitest,per-file 100% coverage) | 绝大多数插件;官方插件的主流形态 |
-| [`monorepo/`](monorepo/) | pnpm 组合包:根 bundle + `packages/host`(Node)+ `packages/panel`(纯 client),esbuild + node:test | 多插件组合发布、大型插件按功能拆分 |
+| 目录 | 形态 | 适合 | 构建 / 测试 |
+| --- | --- | --- | --- |
+| [`single-package/`](single-package/) | 单包:host tool + HTTP 路由 + 浏览器面板同包 | 绝大多数插件;官方插件的主流形态 | tsdown + vitest(per-file 100% coverage) |
+| [`monorepo/`](monorepo/) | pnpm 组合包:根 bundle + `packages/host` + `packages/panel` | 多插件组合发布、大型插件按功能拆分 | tsc + esbuild + `node --test` |
 
-两份模板都是**可安装运行**的完整插件(不是伪代码骨架),示例功能一致:`template_greet` model tool + `/dsh-plugin-template/api/greeting` 路由 + `main` 面板 + `.volatile()` 配置 + zh/en i18n。
+两套模板功能等价,都以同一个可安装运行的示例插件为基线,同时支持 `dsh web` 与 DeepSeek Harness Desktop。支持的 dsh 版本线为 **0.3.0** 与 **0.4.0**,`compatibility.json` 是版本范围、精确钉版与兼容探针的唯一事实源。
 
-## 用模板起步一个新插件(主要用法)
+## 快速开始
 
-模板**不能整仓直接开发**——GitHub Actions 只认仓库根的 `.github/workflows/`,而两套模板的 workflow 在各自子目录里。两种用法等价,任选一种。
+前置条件:
 
-### 懒人版:打开 agent 说一句话
+- Node.js ≥ 24.9
+- pnpm(`packageManager` 为 `pnpm@12.31.0`;可用 `corepack enable && corepack prepare pnpm@12.31.0 --activate`)
+- dsh CLI:`npm i -g @deepseek-ai/dsh`(本地调试与注册需要)
+
+克隆本仓库并生成一个新插件:
 
 ```sh
-git clone https://github.com/Zephyruston/dsh-plugin-template.git && cd dsh-plugin-template
+git clone https://github.com/Zephyruston/dsh-plugin-template.git
+cd dsh-plugin-template
+
+node scripts/create-plugin.mjs <目标目录> \
+  --template <single|mono> \
+  --name <包名> \
+  --repo <owner/name>
 ```
 
-在仓库里打开 agent(它会读根 `AGENTS.md`),说:
+- `--template single` 复制 `single-package/`;`--template mono` 复制 `monorepo/`(子包派生 `<包名>-host` / `<包名>-panel`)
+- `--name` 默认取目标目录名;tool 名默认由包名派生(如 `<包名>_greet`,可用 `--tool` 覆盖)
+- 脚本同时复制 `.agents/skills/` 的三个 skill,改写包名、tool 名、路由、CSS 前缀、作者与仓库字段,写入 `.dsh-template.json` 来源记录,再执行 `git init`、`pnpm install` 与 `pnpm run build`
+- `--author` 默认取 `git config user.name`;省略 `--repo` 会移除 `repository` / `homepage` / `bugs`;`--no-install` 跳过安装与构建
+- 完整参数:`node scripts/create-plugin.mjs --help`
 
-> 用这个模板创建一个名为 dsh-xxx 的插件,放到 ~/dsh-workspace/dsh-plugins/dsh-xxx。
-
-agent 会确认单包还是组合包(你没偏好就按单包),然后跑脚手架、装依赖、构建、跑 `check --full`。你只需要给名字和落点。
-
-### 手动版:自己跑一条命令
+生成后在插件仓库里执行:
 
 ```sh
-node scripts/create-plugin.mjs ~/dsh-workspace/dsh-plugins/my-plugin \
-  --template single \
-  --name my-dsh-plugin \
-  --repo you/my-dsh-plugin
-
-cd ~/dsh-workspace/dsh-plugins/my-plugin
+git add -A && git commit -m "chore: bootstrap from the plugin template"
 pnpm run check --full
-pnpm run register web     # 或 pnpm run sandbox
+pnpm run sandbox          # 隔离 DSH_HOME 启动 dsh web;或 pnpm run register web
 ```
 
-`--template mono` 换成组合包形态。脚本会复制模板与 `.agents/` 里的三个 skill,改写包名(mono 同时派生 `<name>-host` / `<name>-panel`)、tool 名、路由、CSS 前缀、作者与仓库字段,写入 `.dsh-template.json` 来源记录(模板 commit/tag、改名表、skill 哈希),然后 `git init` + 装依赖 + 构建。`--repo` 省略时移除 `repository`/`homepage`/`bugs`;`--tool` 默认 `<name>_greet`;`--author` 默认取 `git config user.name`;`--no-install` 跳过安装与构建。生成仓库的 `UPGRADING.md` 是新增 dsh 版本线的入口。
+也可以直接在克隆好的本仓库里打开 agent(它会读取根 [`AGENTS.md`](AGENTS.md)),让它按同一流程生成插件。
 
-面板 UI 开发另需按「配套 skills」里的命令,把外部指南项目级装进新仓库(gitignored,不随模板复制)。
+> [!NOTE]
+> 模板仓库本身不是插件包:GitHub Actions 只读取仓库根的 `.github/workflows/`,而两套模板的 workflow 位于各自目录内。新插件请用脚手架复制到独立仓库后开发;只有维护模板本身时才直接在各模板目录里改。
 
-之后只剩内容替换:
+## 模板里有什么
 
-1. **替换示例**:`src/host/` 的 tool + route、`src/client/` 的面板、对应测试,以及 README / `locale/*.json` 里仍是 greeting 与模板的文案。
-2. 每步保持 `pnpm run check` 绿。
+示例插件包含:
 
-> 手动方式(脚本不可用时):`cp -r single-package/. <target>/` 加 `cp -r .agents <target>/.agents`(末尾 `/.` 不能省,靠它带出 `.github`、`.gitignore` 等隐藏文件),再按 `CONTRIBUTING.md` 的改名 checklist 逐项替换。
+- **model tool** `template_greet`:`ctx.tools.register` + `defineTool`,带参数校验与输出渲染
+- **HTTP 路由** `/dsh-plugin-template/api/greeting`:路由级鉴权 `WebRoute.auth: 'required'`,未认证请求在 handler 之前被拒
+- **浏览器面板**:挂在 `main` slot 的 React 面板 + `sidebar.panellist` 侧栏入口,zh/en 双语 i18n
+- **配置 schema**:`greeting` / `uppercase` 字段 + `.volatile()` 的 `suffix` 字段(保存后立即生效)
+- **兼容契约**:`compatibility.json` 闭合分线 + 精确钉版 + peer + 兼容探针;`pnpm run check` 校验,新增版本线按各模板 [`UPGRADING.md`](single-package/UPGRADING.md) 执行
+- **质量闸门**:`pnpm run check` 并发跑 lint(oxlint type-aware)、typecheck、duplication(jscpd)与测试(single 含 per-file 100% coverage 与 compat 闸门;mono 另含 manifest 闸门);lefthook 负责 pre-commit staged lint 与 pre-push typecheck
+- **发布流水线**:推送 `v*` tag 触发 `release.yml`,校验版本后构建并把 tgz 挂到 GitHub Release;配置 `NPM_TOKEN` 才继续发布 npm(预发布版本发 `next`)
 
-日常开发循环(详细流程见各模板 `CONTRIBUTING.md`):
+替换示例功能、文案与测试就是你的插件;逐项改名清单见各模板的 `CONTRIBUTING.md`。
+
+## 日常开发
+
+两套模板共用的命令(在模板目录或生成仓库内执行):
+
+| 命令 | 作用 |
+| --- | --- |
+| `pnpm run check` / `pnpm run check --full` | 提交前质量闸门;绿跑写 `.tmp/check.stamp`(60 分钟 TTL),`--full` 强制重跑 |
+| `pnpm build` | 构建 host + client 产物并跑产物哨兵(ModuleLoader banner + `node --check`) |
+| `pnpm run sandbox` | 装入隔离 `DSH_HOME`(`.tmp/dsh-home`)并启动 `dsh web`,不触碰 `~/.dsh` |
+| `pnpm run register web` | 装进本地 `web` profile(`dsh plugin --profile web add .`) |
+| `pnpm run register desktop` | 装进 DeepSeek Harness Desktop 管理的 `desktop` profile |
+| `pnpm run unregister web` / `pnpm run unregister desktop` | 卸载本地注册并清理残留(依赖、bundle 选择、锁文件、配置覆盖);可重复执行 |
+| `pnpm run template:check -- --template <模板仓库路径>` | 只读检查生成仓库相对模板的漂移 |
+| `pnpm test` / `pnpm run lint` / `pnpm run typecheck` / `pnpm run duplication` | 单项检查 |
+
+模板差异:
+
+- `single-package`:`pnpm run web` 启动 `dsh web --no-open`,`pnpm run watch` 监听重建,`pnpm run publint` 检查 npm 发布视图
+- `monorepo`:`pnpm run manifest` 校验发布 lockstep,`pnpm run bump <version>` 原子升级根包与全部子包,`pnpm -r exec publint` 检查各包发布视图
+
+两套模板产出的是同一份 `platform: "web"` client 包,`dsh web` 与 Desktop(Electron 壳)通用,无需单独构建。Desktop 安装前需先打开过一次并完全退出,且 `dsh` 命令必须来自 Desktop 自带的安装(菜单 **Manage dsh Command…**;npm 安装的 `dsh` 会拒绝 `desktop` profile);Desktop 没有隔离 sandbox。详见各模板 `CONTRIBUTING.md`。
+
+## 发布
+
+`single-package`:
 
 ```sh
-pnpm run check      # 提交门槛:lint + typecheck + duplication + manifest + test 全绿
-pnpm run register web    # 首次一次:装进本地 dsh web profile(dsh plugin add .)
-pnpm run web             # 启动 dsh web,改码后重启即可看到效果
-pnpm run register desktop  # 桌面端:装进 DeepSeek Harness Desktop 的 desktop profile(先完全退出 Desktop)
+pnpm run check
+npm version patch        # 或 minor / prerelease --preid=rc
+git push --follow-tags
 ```
 
-## 运行端(web / desktop)
+`monorepo`:
 
-两套模板产出的插件同时适用于 `dsh web` 与 DeepSeek Harness Desktop:Desktop 是 Electron 壳,内部运行同一套 Web 应用与 client 插件(`dsh.client.platform: "web"`),同一份构建产物两端通用,不需要单独的 desktop 构建。
+```sh
+pnpm run check
+pnpm run bump 0.1.1      # 根包与全部子包原子升版
+git commit -am "chore(release): v0.1.1"
+git tag v0.1.1
+git push --follow-tags
+```
 
-- `pnpm run register web` / `sandbox` / `web` 只面向 web profile。
-- `pnpm run register desktop` 面向 Desktop 独占管理的 `$DSH_HOME/profiles/desktop`:要求已打开过一次 Desktop 并完全退出,且 `dsh` 是 Desktop 安装的命令(菜单 **Manage dsh Command…**;Linux AppImage 首次提示的 **将 dsh 命令添加到终端**,默认装到 `~/.local/bin/dsh`,脚本优先用它并支持 `DSH_DESKTOP_BIN` 覆盖);npm 版 `dsh` 会直接拒绝操作 `desktop` profile。
-- 不用 CLI 也可在 Desktop 的 **Plugins → Add plugin** 填仓库绝对路径(先 `pnpm build`)或 tgz 安装。
-- 桌面端 profile 由 Desktop 独占管理,模板不提供隔离 sandbox;改了代码需重新 `pnpm build` 并重新打开 Desktop。
+`v*` tag 触发 `.github/workflows/release.yml`:校验 tag 与包版本一致,构建并把 tgz 挂到 GitHub Release;配置了 `NPM_TOKEN` secret 才继续发布 npm(带 `-` 的版本发 `next` dist-tag)。多渠道发布细节见 `dsh-plugin-publish` skill。
 
-## 维护本仓库(模板本身)
+## 配套 skills
 
-直接在本仓库内开发/验证模板:
+`.agents/skills/` 随模板分发给新插件仓库:
+
+| Skill | 用途 |
+| --- | --- |
+| `dsh-plugin-dev` | 插件类型与双端架构决策,tool / route / slot / locale / config 样板,本地调试循环 |
+| `dsh-plugin-publish` | 选择分发渠道(npm / GitHub Release tgz / GitHub 源码),打包、挂资产与发布后验收 |
+| `dsh-plugin-quality` | 质量闸门、盖章机制、测试策略与编码铁律 |
+| `modern-web-guidance`(外部) | 面板 UI 的现代 web 平台指南;不随模板分发(gitignored),需要时在插件仓库里执行 `npx skills add GoogleChrome/modern-web-guidance -s modern-web-guidance -y`,更新用 `npx skills update` |
+
+## 仓库结构
+
+```text
+.
+├── single-package/     # 单包模板(完整可运行插件)
+├── monorepo/           # 组合包模板(根 bundle + packages/host + packages/panel)
+├── scripts/            # create-plugin / check-template-parity / fleet-doctor
+├── .agents/skills/     # 随模板分发的三个 skill
+├── AGENTS.md           # 模板维护入口(dsh 版本同步协议)
+└── LICENSE             # MIT
+```
+
+每个模板目录内含各自的 `README.md`、`CONTRIBUTING.md`、`UPGRADING.md` 与 `AGENTS.md`。
+
+## 维护模板
 
 ```sh
 cd single-package && pnpm install && pnpm run check --full   # monorepo 同理
+node scripts/check-template-parity.mjs                       # 两模板公共工程件、compatibility.json、UPGRADING.md 是否同构
+node scripts/fleet-doctor.mjs <插件目录> [--strict]          # 只读体检生成仓库的来源、兼容声明、skill 与产物闸门
 ```
 
-`node scripts/create-plugin.mjs --help` 是脚手架入口。改动它之后,用 `--template single` 与 `--template mono` 各生成一个临时仓库,跑 `pnpm run check --full` 确认基线仍绿。日常维护另有两个只读脚本:
-
-```sh
-node scripts/check-template-parity.mjs          # 两模板公共工程件/compatibility/UPGRADING 是否同构
-node scripts/fleet-doctor.mjs <插件目录>         # 批量体检生成仓库的来源、兼容声明、skill 与产物闸门
-```
-
-`single-package/compatibility.json` 与 `monorepo/compatibility.json`、两份 `UPGRADING.md`、两份 `scripts/template-check.mjs` 必须逐字节一致;parity 脚本会拦住漂移。生成仓库里用 `pnpm run template:check -- --template <模板仓库路径>` 只读检查模板漂移;它报告 `UPGRADING.md`/skills/新增版本线/本地钉版与源码标记差异,不写文件。
-
-`reference/` 存放官方仓库本地 clone(gitignored,只读对照):`cd reference/deepseek-harness && git pull && pnpm install` 更新。**dsh 出新版本时的同步协议(lockstep 清单、`compatibility.json` 闭合分线、验证五连)见根 [AGENTS.md](AGENTS.md)**——那是本仓库维护的入口文件。
-
-## 配套 skills(`.agents/skills/`)
-
-| Skill | 何时用 |
-|---|---|
-| `dsh-plugin-dev` | 开发插件功能:形态选择、tool/route/slot/locale/config 样板、本地调试循环 |
-| `dsh-plugin-publish` | 发布:先选渠道(npm / GitHub Release tgz / GitHub 源码),再打包、挂资产、声明 `engines.dsh` 兼容并做发布后验收 |
-| `dsh-plugin-quality` | 质量闸门:`pnpm run check`、per-file 100% coverage 政策、编码铁律、测试策略 |
-| [`modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance)(外部) | 面板 UI 实现层的现代 web 平台指南,Chrome/Edge/Firefox/MDN 团队维护、eval 校准;**不随模板分发**(gitignored),项目级自装:`npx skills add GoogleChrome/modern-web-guidance -s modern-web-guidance -y` |
-
-> 前三个由本仓库维护、随模板分发;`modern-web-guidance` 是外部引用(gitignored):更新走 `npx skills update`,语料 CC-BY 4.0,遥测可 `DISABLE_TELEMETRY=1` 关闭。`dsh-plugin-dev` 会在面板 UI 工作时路由到它。
-
-## 对齐了哪些官方精华
-
-- **deepseek-harness 本体**:AGENTS.md 规范(English only、no comments、≤1000 行、registrations are effects、no `as unknown`、fail loud)、lefthook 三段式(pre-commit staged lint `typeAware:false` / pre-push typecheck)、jscpd duplication 门禁、`CLAUDE.md` symlink、本地快闸门 vs CI 穷尽门禁的分层证据哲学
-- **dsh-context**:host/client/shared 三分结构、tsdown client 产物协议(ModuleLoader banner + bundle 纯度门)、oxlint type-aware 规则集、tsc 全严格(`noUncheckedIndexedAccess` + `exactOptionalPropertyTypes`)、per-file 100% coverage、**check 盖章机制**(worktree tree-hash + TTL + 竞态保护)、i18n 四重测试(key/死 key/typo/占位符)、manifest/compatibility lockstep 兼容测试、`compatibility.json` 闭合分线、路由级鉴权 fail-closed(`WebRoute.auth: 'required'`)、release 走 `dsh-plugin-checker` action 真实安装验证
-- **agentero-dsh-plugin**:monorepo 组合包形态、根包只带 patch + workspace 依赖、esbuild externals 纪律 + 产物哨兵(`__ModuleLoader__` 开头 + `node --check`)、全包原子 bump、tag↔版本一致性 CI 门禁
-- **dsh-guizang-design**:skill 容器样板(`ctx.skills.registerProvider` + `rank: 600` 让位用户自装)、locale `meta` 元信息
-- **dsh-media-desk**:路由级鉴权(`WebRoute.auth`)、shape-guard 防御式编程、**dev-sandbox 隔离调试**(独立 `DSH_HOME` 不碰用户 profile)、prepack 发布构建门禁
+dsh 发布新版本线时的同步协议(lockstep 清单、闭合分线、验证流程)见 [`AGENTS.md`](AGENTS.md)。`reference/` 存放官方仓库的本地 clone(gitignored,只读对照,不提交)。
 
 ## License
 
-[MIT](single-package/LICENSE)
+[MIT](LICENSE)

@@ -7,7 +7,7 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const single = join(root, 'single-package')
 const mono = join(root, 'monorepo')
 
-const shared = ['.oxlintrc.json', '.oxlintrc.staged.json', 'lefthook.yml', '.jscpd.json', 'compatibility.json', 'UPGRADING.md', 'scripts/template-check.mjs', 'scripts/register.sh']
+const shared = ['.oxlintrc.json', '.oxlintrc.staged.json', 'lefthook.yml', '.jscpd.json', 'compatibility.json', 'UPGRADING.md', 'scripts/template-check.mjs', 'scripts/register.sh', 'scripts/unregister.mjs']
 const json = (dir, file) => JSON.parse(readFileSync(join(dir, file), 'utf8'))
 const entries = value => Object.entries(value ?? {}).sort(([a], [b]) => a.localeCompare(b))
 

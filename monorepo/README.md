@@ -21,6 +21,7 @@
 pnpm install
 pnpm run register web     # dsh plugin --profile web add .
 pnpm run web              # dsh web --no-open
+pnpm run unregister web   # 卸载本地注册并清理依赖、bundle 选择、锁文件与配置覆盖
 ```
 
 桌面端(同一份产物,无需单独构建;先打开过一次 DeepSeek Harness Desktop 并完全退出):
@@ -31,7 +32,7 @@ pnpm run register desktop   # 用 Desktop 自带的 dsh 命令装进 desktop pro
 # 然后重新打开 DeepSeek Harness Desktop
 ```
 
-`register desktop` 要求 `dsh` 是 Desktop 安装的命令(菜单 **Manage dsh Command…**;Linux AppImage 即首次提示的 **将 dsh 命令添加到终端**,默认落到 `~/.local/bin/dsh`,脚本会优先使用它,也可用 `DSH_DESKTOP_BIN` 指定);npm 安装的 `dsh` 会拒绝操作 `desktop` profile。不用 CLI 时,可在 Desktop 的 **Plugins → Add plugin** 填仓库绝对路径或打包后的 tgz(先 `pnpm build`)。
+`register desktop` 要求 `dsh` 是 Desktop 安装的命令(菜单 **Manage dsh Command…**;Linux AppImage 即首次提示的 **将 dsh 命令添加到终端**,默认落到 `~/.local/bin/dsh`,脚本会优先使用它,也可用 `DSH_DESKTOP_BIN` 指定);npm 安装的 `dsh` 会拒绝操作 `desktop` profile。不用 CLI 时,可在 Desktop 的 **Plugins → Add plugin** 填仓库绝对路径或打包后的 tgz(先 `pnpm build`)。卸载用 `pnpm run unregister desktop`(Desktop 完全退出后)。
 
 发布后,用户二选一:
 
